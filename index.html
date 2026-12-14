@@ -244,7 +244,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.3.1';
+const APP_VERSION = 'v1.3.2';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -323,12 +323,16 @@ function nowIso(){ return new Date().toISOString(); }
 function todayIso(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function niveauFromClasse(classe){ const m=String(classe||'').trim().match(/^([3456])/); return m ? m[1]+'e' : '?'; }
 function normNom(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
-/** Forme canonique d'une classe : « 6e3 », « 6EME 3 », « 6°3 », « 6-3 », « 603 » → « 6-3 » ; « 6A », « 6eA » → « 6-a ». */
+/** Code de classe en tête du libellé : « 5E3 Lily Boulanger », « 5e3 », « 5EME 3 », « 5°3 », « 503 », « 5A » ; null sinon. */
+const CLS_RE=/^([3-6])\s*(?:e|eme|ieme|°|º)?\s*[-_.\/]?\s*(\d{1,2}|[a-z])(?=$|[^a-z0-9])/;
+function clsMatch(raw){ return String(raw||'').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().match(CLS_RE); }
+/** Forme canonique : « 5E3 Lily Boulanger », « 5e3 », « 5EME 3 », « 503 » → « 5-3 » ; « 5A » → « 5-a ». */
 function clsCanon(raw){
-  const k=String(raw||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
-  const m=k.match(/^([3-6])(?:e|eme|ieme|°|º)?[-_.\/]?(\d{1,2}|[a-z])$/);
-  return m ? m[1]+'-'+(/\d/.test(m[2]) ? String(parseInt(m[2],10)) : m[2]) : k;
+  const m=clsMatch(raw);
+  return m ? m[1]+'-'+(/\d/.test(m[2]) ? String(parseInt(m[2],10)) : m[2]) : String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');
 }
+/** Libellé court pour l'affichage : le code tel qu'écrit (« 5E3 Lily Boulanger » → « 5E3 »). */
+function clsCourt(raw){ const s=String(raw||'').trim(); const m=clsMatch(s); return m ? s.slice(0, m[0].length).trim() : s; }
 /** Un élève correspond-il à un terme tapé (classe, nom, prénom) ? */
 function eleveMatches(e, term){
   const t=String(term||'').trim(); if(!t) return false;
@@ -738,7 +742,7 @@ function buildDiffusion(s, js){
 /** Textes courts réutilisés à l'écran, à l'impression et dans le message. */
 function quandTxt(c){ const hr=horaireOf(c.heureDebut,c.heureFin); return c.jour.toLowerCase()+' '+(hr&&hr.label?hr.label+' ('+horaireTxt(c)+')':horaireTxt(c))+(c.semaine&&c.semaine!=='AB'?', semaine '+c.semaine:''); }
 function slotFicheTxt(c){ return [quandTxt(c), c.salle?'salle '+c.salle:'salle à préciser', slotAnimNoms(c,true)||'animateur à préciser'].join(' · '); }
-function eleveCourt(e){ return e ? (e.prenom||'')+' '+String(e.nom||'').toUpperCase()+' ('+(e.classe||'?')+')' : '?'; }
+function eleveCourt(e){ return e ? (e.prenom||'')+' '+String(e.nom||'').toUpperCase()+' ('+(clsCourt(e.classe)||'?')+')' : '?'; }
 /** « Salle : B14 (avant : B12) » ; sans « avant » quand il n'y avait rien. */
 function changeTxt(ch){ const lab=ch.label.charAt(0).toUpperCase()+ch.label.slice(1); const vide=/^(non renseigné|aucune|non attribué)$/.test(ch.de);
   if(ch.k==='nom') return 'Nouveau nom : '+ch.vers+(vide?'':' (avant : '+ch.de+')');
@@ -926,7 +930,7 @@ function searchBox(){
   const run=()=>{
     close(); const q=normNom(inp.value); if(q.length<2) return;
     const s=activeSession(); items=[];
-    DB.eleves.filter(e=>eleveMatches(e, inp.value)||normNom(e.classe).includes(q)).slice(0,8).forEach(e=>items.push({lab:eleveNom(e), sub:e.classe+(e.actif===false?' · inactif':''), act:()=>openEleveCard(e.id)}));
+    DB.eleves.filter(e=>eleveMatches(e, inp.value)||normNom(e.classe).includes(q)).slice(0,8).forEach(e=>items.push({lab:eleveNom(e), sub:clsCourt(e.classe)+(e.actif===false?' · inactif':''), act:()=>openEleveCard(e.id)}));
     const clsHit=[...new Set(DB.eleves.filter(e=>e.actif!==false && clsCanon(e.classe)===clsCanon(inp.value)).map(e=>e.classe))];
     clsHit.forEach(cl=>{ const n=DB.eleves.filter(e=>e.actif!==false&&e.classe===cl).length; items.unshift({lab:'Classe '+cl, sub:n+' élèves : choisir et inscrire', act:()=>{ UI.elSt={q:'', niveau:'', classe:cl, regime:'', inactifs:false, sansCreneau:false, sel:new Set()}; go('eleves'); }}); });
     if(s) sortSlots(s.creneaux).filter(c=>normNom(slotNom(c)+' '+(c.salle||'')+' '+c.jour).includes(q)).slice(0,6).forEach(c=>items.push({lab:slotNom(c), sub:c.jour+' '+horaireTxt(c), act:()=>{ UI.view='planning'; UI.openSlot=c.id; render(); }}));
@@ -1226,7 +1230,7 @@ function poolPanel(s){
     chk.addEventListener('click', ev=>ev.stopPropagation());
     chk.addEventListener('change', ()=>{ chk.checked?sel.add(e.id):sel.delete(e.id); refresh(); });
     const nm=h('span',{class:'nm'}, eleveNom(e));
-    const chip=h('div',{class:'chip'+(sel.has(e.id)?' on':''), draggable:'true', title:'Glisser sur un créneau pour inscrire (avec les élèves cochés)'}, chk, gripIcon(), nm, h('span',{class:'small muted'}, e.classe), regBadge(e.regime), n?h('span',{class:'badge', title:'Déjà inscrit sur '+n+' créneau(x)'}, n):null);
+    const chip=h('div',{class:'chip'+(sel.has(e.id)?' on':''), draggable:'true', title:'Glisser sur un créneau pour inscrire (avec les élèves cochés)'}, chk, gripIcon(), nm, h('span',{class:'small muted', title:e.classe}, clsCourt(e.classe)), regBadge(e.regime), n?h('span',{class:'badge', title:'Déjà inscrit sur '+n+' créneau(x)'}, n):null);
     chip.addEventListener('dragstart', ev=>{ const ids=sel.has(e.id)&&sel.size>1 ? [...sel] : [e.id]; ev.dataTransfer.setData('text/coordo-eleve', JSON.stringify({eids:ids})); ev.dataTransfer.effectAllowed='copy'; chip.classList.add('dragging'); });
     chip.addEventListener('dragend', ()=>chip.classList.remove('dragging'));
     nm.addEventListener('click', ()=>openEleveMenu(chip, s, e.id, null));
@@ -1373,7 +1377,7 @@ function openEleveMenu(anchor, s, eid, fromSlotId){
   const area=h('div');
   const pickMode=(mode)=>{ area.innerHTML=''; area.appendChild(slotChoiceList(s, eid, from?from.id:null, c=>{ closePop(); if(mode==='transfer') doTransfer(s, from, c, [eid]); else doEnroll(s, c, [eid]); })); };
   const content=[
-    h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'}, h('b',{style:'font-size:15px'}, eleveNom(e)+' · '+(e.classe||'?')), h('span',{class:'badge '+(e.regime==='DP'?'dp':e.regime==='INT'?'int':e.regime==='EXT'?'ext':'unk')}, REGIMES[e.regime]||'Régime ?')),
+    h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'}, h('b',{style:'font-size:15px'}, eleveNom(e)+' · '+(clsCourt(e.classe)||'?')), h('span',{class:'badge '+(e.regime==='DP'?'dp':e.regime==='INT'?'int':e.regime==='EXT'?'ext':'unk')}, REGIMES[e.regime]||'Régime ?')),
     h('div',{class:'small muted'}, mine.length ? 'Inscrit sur '+mine.length+' créneau'+(mine.length>1?'x':'')+' : '+mine.map(c=>slotNom(c)+' ('+JOURS_COURTS[c.jour]+')').join(', ') : 'Inscrit sur aucun créneau de cette session.')];
   if(from) content.push(h('button',{class:'act', onclick:()=>pickMode('transfer')}, '⇄ Transférer vers un autre créneau'));
   content.push(h('button',{class:'act', onclick:()=>pickMode('add')}, '+ Ajouter '+(mine.length?'un autre ':'un ')+'créneau'), area);
@@ -1442,7 +1446,7 @@ function renderSlotDrawer(s, c){
       const nmBtn=h('button',{class:'linkbtn', title:'Transférer, ajouter un créneau, retirer'}, eleveNom(e));
       nmBtn.addEventListener('click', ()=>openEleveMenu(nmBtn, s, e.id, c.id));
       const tr=h('tr',{class:(UI.highlight && isNewInSlot(s,c,e.id))?'new':'', draggable:'true'},
-        h('td',{style:'width:28px'}, chk), h('td',null, nmBtn), h('td',null, e.classe||''), h('td',null, regBadge(e.regime)),
+        h('td',{style:'width:28px'}, chk), h('td',null, nmBtn), h('td',{title:e.classe||''}, clsCourt(e.classe)), h('td',null, regBadge(e.regime)),
         h('td',{class:'muted'}, others.length?others.map(x=>slotNom(x)+' ('+JOURS_COURTS[x.jour]+')').join(', '):'—'),
         h('td',{class:'muted'}, relDate(c.inscritsLe[e.id])||'—'));
       tr.addEventListener('dragstart', ev=>{ ev.dataTransfer.setData('text/coordo-eleve', JSON.stringify({eid:e.id, from:c.id})); });
@@ -1482,7 +1486,7 @@ function addBox(s, c){
     if(!list.length && st.q.trim()){ const cls=[...new Set(DB.eleves.filter(e=>e.actif!==false).map(e=>e.classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
       cands.appendChild(h('div',{class:'small muted'}, 'Aucun élève pour « '+st.q.trim()+' ». Classes de la base : '+(cls.slice(0,24).join(', ')||'aucune')+(cls.length>24?'…':''))); }
     list.forEach(e=>{ const deja=c.eleves.includes(e.id); const on=!deja&&!st.off.has(e.id); const n=eleveSlots(s,e.id).length;
-      const b=h('button',{class:'cand'+(on?' on':'')+(deja?' dis':''), disabled:deja, 'aria-pressed':on?'true':'false'}, on?'☑':'☐', ' '+eleveNom(e)+' · '+(e.classe||'?')+' · ', regBadge(e.regime), deja?' · déjà inscrit':(n?' · déjà sur '+n+' créneau'+(n>1?'x':''):''));
+      const b=h('button',{class:'cand'+(on?' on':'')+(deja?' dis':''), disabled:deja, 'aria-pressed':on?'true':'false'}, on?'☑':'☐', ' '+eleveNom(e)+' · '+(clsCourt(e.classe)||'?')+' · ', regBadge(e.regime), deja?' · déjà inscrit':(n?' · déjà sur '+n+' créneau'+(n>1?'x':''):''));
       b.addEventListener('click', ()=>{ st.off.has(e.id)?st.off.delete(e.id):st.off.add(e.id); draw(); inp.focus(); }); cands.appendChild(b); });
     btn.textContent = toAdd.length ? 'Inscrire '+toAdd.length+' élève'+(toAdd.length>1?'s':'')+' ↵' : 'Inscrire ↵'; btn.disabled=!toAdd.length;
     return toAdd;
@@ -1560,7 +1564,7 @@ function viewEleves(main){
     const reg=h('select',{'aria-label':'Régime', style:'padding:3px 6px;font-size:13px'}, h('option',{value:''},'?'), Object.entries(REGIMES).map(([k,l])=>h('option',{value:k, selected:e.regime===k}, l)));
     reg.addEventListener('change', ()=>{ e.regime=reg.value; saveDB(); toast('Régime enregistré'); });
     const act=h('button',{class:'btn sm ghost', title:'Inscrire, transférer, retirer'}, '⋯'); act.addEventListener('click', ()=>{ if(s) openEleveMenu(act, s, e.id, null); else toast('Créez d’abord une session'); });
-    tb.appendChild(h('tr',{class:e.actif===false?'off':''}, h('td',{style:'width:28px'},chk), h('td',null,nb), h('td',null,e.classe||''), h('td',null,reg),
+    tb.appendChild(h('tr',{class:e.actif===false?'off':''}, h('td',{style:'width:28px'},chk), h('td',null,nb), h('td',{title:e.classe||''},clsCourt(e.classe)), h('td',null,reg),
       h('td',{class:'muted'}, slots.length?slots.map(c=>slotNom(c)).join(', '):'—'), h('td',null, e.actif===false?h('span',{class:'badge'},'inactif'):null, act)));
   });
   main.appendChild(h('div',{class:'card scrollx', style:'padding:6px 10px'}, h('table',{class:'t'}, h('thead',null,h('tr',null, h('th',null,allChk), h('th',null,'Élève'), h('th',null,'Classe'), h('th',null,'Régime'), h('th',null, s?'Créneaux ('+s.nom+')':'Créneaux'), h('th',null,''))), tb)));
@@ -1751,7 +1755,7 @@ function viewVoeux(main){
   if(!dem.length){ main.appendChild(h('div',{class:'empty'}, 'Aucun vœu saisi pour cette session.')); return; }
   const tb=h('tbody');
   dem.forEach(({d,e})=>{ const ins=eleveSlots(s,e.id);
-    tb.appendChild(h('tr',null, h('td',null, h('b',null,eleveNom(e))), h('td',null,e.classe), h('td',null,regBadge(e.regime)),
+    tb.appendChild(h('tr',null, h('td',null, h('b',null,eleveNom(e))), h('td',{title:e.classe}, clsCourt(e.classe)), h('td',null,regBadge(e.regime)),
       h('td',null, d.creneaux.sort((a,b)=>a.rang-b.rang).map(v=>{ const c=matchVoeu(s,v); const ok=c&&c.eleves.includes(e.id);
         return h('div',{class:'small'}, '#'+v.rang+' ', c?slotNom(c)+' ('+JOURS_COURTS[c.jour]+' '+c.heureDebut+')':v.jour+' '+v.heureDebut+' (créneau disparu)', ok?h('span',{class:'badge dp', style:'margin-left:6px'},'inscrit'):null); })),
       h('td',null, ins.length?ins.length+' créneau(x)':h('span',{class:'badge new'},'à placer')),
@@ -1769,7 +1773,7 @@ function viewPropositions(main, s){
     const card=h('div',{class:'card'}, h('div',{class:'bar'}, h('h3',null, slotNom(c)), h('span',{class:'muted'}, c.jour+' '+horaireTxt(c)+' · '+(slotAnimNoms(c,true)||'non attribué')+' · '+c.eleves.length+'/'+c.capacite)));
     if(!ds.length) card.appendChild(h('div',{class:'muted small'},'Aucun vœu pour ce créneau.'));
     else card.appendChild(h('table',{class:'t'}, h('tbody',null, ds.map(x=>{ const e=eleveById(x.eid); if(!e) return null; const n=eleveSlots(s,e.id).length; const ins=c.eleves.includes(e.id);
-      return h('tr',null, h('td',{style:'width:50px'},'#'+x.rang), h('td',null,eleveNom(e)+' · '+e.classe), h('td',null,regBadge(e.regime)), h('td',{class:'muted small'}, n&&!ins?'déjà sur '+n+' créneau(x)':''),
+      return h('tr',null, h('td',{style:'width:50px'},'#'+x.rang), h('td',null,eleveNom(e)+' · '+clsCourt(e.classe)), h('td',null,regBadge(e.regime)), h('td',{class:'muted small'}, n&&!ins?'déjà sur '+n+' créneau(x)':''),
         h('td',{style:'text-align:right'}, ins?h('span',{class:'badge dp'},'Inscrit'):h('button',{class:'btn sm pri', onclick:()=>doEnroll(s,c,[e.id])}, 'Inscrire'))); }))));
     main.appendChild(card);
   });
@@ -1950,7 +1954,7 @@ function slotListPage(s, c, opts){
     h('div',null, c.jour+' '+horaireTxt(c)+(c.semaine&&c.semaine!=='AB'?' (semaine '+c.semaine+')':'')+' · Salle : '+(c.salle||'—')+' · '+(slotAnimNoms(c)||'Animateur non attribué')+' · '+els.length+' élève'+(els.length>1?'s':'')),
     h('div',{class:'note'}, s.nom+' · liste du '+new Date().toLocaleDateString('fr-FR')),
     h('table',null, h('thead',null, h('tr',null, h('th',{style:'width:28px'},'#'), h('th',null,'Élève'), h('th',null,'Classe'), h('th',null,'Régime'), nbCols?Array.from({length:nbCols},()=>h('th',{style:'width:44px'},'')):h('th',{style:'width:70px'},'Présent'))),
-      h('tbody',null, els.map((e,i)=>{ const nw=isNewInSlot(s,c,e.id); return h('tr',{class:nw?'new':''}, h('td',null,i+1), h('td',null, eleveNomFormel(e)+(nw?' (nouveau)':'')), h('td',null,e.classe||''), h('td',null, REGIMES[e.regime]||'—'), nbCols?Array.from({length:nbCols},()=>h('td',null,'')):h('td',null,'')); }))),
+      h('tbody',null, els.map((e,i)=>{ const nw=isNewInSlot(s,c,e.id); return h('tr',{class:nw?'new':''}, h('td',null,i+1), h('td',null, eleveNomFormel(e)+(nw?' (nouveau)':'')), h('td',null,clsCourt(e.classe)), h('td',null, REGIMES[e.regime]||'—'), nbCols?Array.from({length:nbCols},()=>h('td',null,'')):h('td',null,'')); }))),
     dep.length?h('div',{class:'note'}, 'Ne viennent plus : ', dep.map(d=>{ const e=eleveById(d.eleveId); const to=d.versId&&findSlot(d.versId); return eleveNomFormel(e)+(to?' (→ '+slotNom(to.c)+', '+to.c.jour+')':''); }).join(' ; ')):null,
     els.some(e=>isNewInSlot(s,c,e.id))?h('div',{class:'note'}, 'En gras : élèves arrivés depuis la dernière diffusion.'):null);
 }
@@ -1967,7 +1971,7 @@ function viewDiffusion(main){
 const J_TYPES={inscription:'Inscription', retrait:'Retrait', transfert:'Transfert', creneau:'Créneau modifié', 'nouveau-creneau':'Nouveau créneau', 'suppression-creneau':'Créneau supprimé'};
 function journalLine(j){
   const e=j.eleveId?eleveById(j.eleveId):null; const sl=findSlot(j.creneauId);
-  const who=e ? eleveNom(e)+' · '+(e.classe||'') : (sl?slotNom(sl.c):(j.detail||'').split(' · ')[0]);
+  const who=e ? eleveNom(e)+' · '+clsCourt(e.classe) : (sl?slotNom(sl.c):(j.detail||'').split(' · ')[0]);
   return {date:fmtDateTime(j.date), type:J_TYPES[j.type]||j.type, who, detail:j.type==='inscription'||j.type==='retrait'?(sl?slotLabelLong(sl.c):j.detail):j.detail};
 }
 function diffMods(main, s){
