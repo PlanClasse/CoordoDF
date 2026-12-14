@@ -19,7 +19,10 @@ Un seul fichier HTML, hors ligne. Les données restent dans le navigateur de l'o
 ## Nouveautés par rapport à Gest'DF
 
 - Page d'accueil « À faire maintenant » : chiffres clés, changements à diffuser, créneaux complets ou sans salle, élèves à placer, retours de suivi attendus, créneaux du jour.
-- Planning en grille horaire (repères M1–S4), couleur du niveau majoritaire, clic dans une case vide pour créer un créneau ; vue en colonnes au choix.
+- Planning en grille par horaire (M1 à S4) : les créneaux simultanés s'empilent dans la case, couleur du niveau majoritaire, « + » pour créer un créneau à cet horaire ; vue en colonnes au choix.
+- Coanimation : plusieurs animateurs par créneau.
+- Liste à diffuser organisée : nouveaux créneaux (avec leurs élèves), créneaux modifiés, arrivées et départs par créneau, créneaux supprimés.
+- Écran d'ouverture (importer ou démarrer de zéro), bouton Importer à côté de Sauvegarder, zoom de l'interface.
 
 - Créneaux nommés, avec salle ; jour, horaire, animateur, capacité et semaine modifiables sur place.
 - Inscription de plusieurs élèves à la fois (classe ou liste de noms, touche Entrée).

@@ -26,7 +26,7 @@ h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:10px 20px;background:var(--sur);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:20}
 .brand{font-weight:800;font-size:19px;letter-spacing:-.3px;display:flex;align-items:center}.brand::before{margin-right:8px;content:'DF';width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0}.brand span{color:var(--acc)}
 .brand small{font-weight:500;font-size:11px;color:var(--tx3);margin-left:6px}
-.search{flex:1 1 240px;max-width:420px;position:relative}
+.search{flex:1 1 200px;max-width:360px;position:relative}
 .search input[type=search]{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--brd2);border-radius:var(--r);background:var(--sur2)}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--tx3)}
 .search-res{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--sur);border:1px solid var(--brd2);border-radius:10px;box-shadow:0 12px 30px rgba(23,32,44,.16);max-height:420px;overflow:auto;z-index:40;padding:6px}
@@ -105,16 +105,19 @@ table.t tr.off td{color:#9AA3B0}
 .legend{gap:6px}
 .pill{padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px}.pill.dark{background:var(--tx);color:#fff}
 .daycol h4.today{color:var(--acc)}
-/* grille horaire */
-.tgrid{display:grid;grid-template-columns:60px repeat(5,minmax(160px,1fr));min-width:860px}
+/* grille par horaire */
+.tgrid{display:grid;grid-template-columns:62px repeat(5,minmax(150px,1fr));min-width:820px}
 .thead{padding:6px 8px 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2);display:flex;justify-content:space-between}
 .thead.today{color:var(--acc)}
-.taxis{position:relative}
-.tlab{position:absolute;right:8px;font-size:11px;color:var(--tx2);white-space:nowrap}.tlab b{color:var(--tx)}
-.tcol{position:relative;border-left:1px solid #EEEAE2}
-.tcol.today{background:#F6F8FF}
-.tcell{position:absolute;left:0;right:0;border-top:1px dashed #E4DFD4;cursor:copy}
-.tcell:hover{background:rgba(43,76,196,.05)}
+.trow-lab{display:flex;flex-direction:column;padding:8px 8px 8px 2px;border-top:1px solid #E4DFD4;font-size:11px;color:var(--tx2);line-height:1.25}
+.trow-lab b{font-size:13px;color:var(--tx)}
+.trow-lab.vide{flex-direction:row;gap:4px;padding:6px 8px 6px 2px;opacity:.75}.trow-lab.vide span+span{display:none}
+.tcell{display:flex;flex-direction:column;gap:6px;padding:6px;border-top:1px solid #E4DFD4;border-left:1px solid #EEEAE2;min-height:52px}
+.tcell.vide{min-height:32px;padding:3px 6px}
+.tcell.today{background:#F6F8FF}
+.tadd{border:1px dashed transparent;background:transparent;color:transparent;border-radius:8px;padding:1px 0;font-weight:700;font-size:14px;line-height:1.2}
+.tcell:hover .tadd,.tadd:focus-visible{border-color:#C9CFD8;color:var(--acc)}
+.tcell.vide .tadd{flex:1}
 /* accueil */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .kpi{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:14px 16px}
@@ -203,6 +206,22 @@ table.t tr.off td{color:#9AA3B0}
 .maj-bandeau{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:130;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--acc);color:#fff;box-shadow:0 10px 30px rgba(23,32,44,.25);max-width:94vw}
 .maj-bandeau .btn.pri{background:#fff;color:var(--acc);border-color:#fff}
 .maj-barre{width:160px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.maj-barre>div{height:6px;background:#fff;width:0;transition:width .3s}
+.pdoc.ecran{font-size:14px;line-height:1.5;font-family:inherit;color:inherit;padding:4px 2px}
+.pdoc.ecran h1{font-size:18px;margin:0 0 2px}.pdoc.ecran h2{font-size:15px;margin:16px 0 6px;color:var(--acc)}
+.pdoc .dblk{padding:6px 0 6px 10px;border-left:3px solid #CCC;margin:6px 0}
+.pdoc.ecran .dblk{border-left-color:var(--accbrd)}
+.pdoc .dsub{font-size:10.5pt;margin-top:2px}.pdoc.ecran .dsub{font-size:13px;color:var(--tx2)}
+.pdoc .dplus{font-weight:700;color:#1E6A48}.pdoc .dmoins{font-weight:700;color:#B91C1C}
+.dprev{border:1px solid var(--brd);border-radius:12px;padding:14px 18px;background:var(--sur2)}
+.start{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px}
+.startgrid{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:18px}
+.startbtn{display:flex;flex-direction:column;gap:8px;text-align:left;padding:26px 24px;min-height:170px;border-radius:20px;border:1px solid var(--brd);background:var(--sur);box-shadow:0 2px 10px rgba(27,31,42,.06);transition:transform .12s,box-shadow .12s}
+.startbtn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(27,31,42,.12)}
+.startbtn .sb-t{font-size:24px;font-weight:800}.startbtn .sb-x{color:var(--tx2)}
+.startbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.startbtn.pri .sb-x{color:#DDE5FF}
+@media (max-width:640px){ .startgrid{grid-template-columns:1fr} }
+.seg.zoom button{padding:6px 9px;font-size:13px}
+@media screen{ body{zoom:var(--zoom,1)} }
 </style>
 </head>
 <body>
@@ -223,7 +242,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.2.0';
+const APP_VERSION = 'v1.3.0';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -302,6 +321,19 @@ function nowIso(){ return new Date().toISOString(); }
 function todayIso(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function niveauFromClasse(classe){ const m=String(classe||'').trim().match(/^([3456])/); return m ? m[1]+'e' : '?'; }
 function normNom(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+/** Forme canonique d'une classe : « 6e3 », « 6EME 3 », « 6°3 », « 6-3 », « 603 » → « 6-3 » ; « 6A », « 6eA » → « 6-a ». */
+function clsCanon(raw){
+  const k=String(raw||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
+  const m=k.match(/^([3-6])(?:e|eme|ieme|°|º)?[-_.\/]?(\d{1,2}|[a-z])$/);
+  return m ? m[1]+'-'+(/\d/.test(m[2]) ? String(parseInt(m[2],10)) : m[2]) : k;
+}
+/** Un élève correspond-il à un terme tapé (classe, nom, prénom) ? */
+function eleveMatches(e, term){
+  const t=String(term||'').trim(); if(!t) return false;
+  if(clsCanon(t)===clsCanon(e.classe)) return true;
+  const n=normNom(t); if(n.length<2) return false;
+  return normNom(e.prenom+' '+e.nom).includes(n) || normNom(e.nom+' '+e.prenom).includes(n);
+}
 function keyNP(n,p){ return String(n||'').trim().toUpperCase()+'|'+String(p||'').trim().toUpperCase(); }
 
 /** Complète une base (Gest'DF ou Coordo'DF) sans jamais retirer de clé inconnue. */
@@ -336,7 +368,7 @@ function ensureDBShape(db){
 function toGestDF(db){
   const g=clone(db); delete g.coordo; delete g.format; delete g.formatVersion; delete g.exporteLe;
   g.eleves.forEach(e=>{ delete e.regime; });
-  g.sessions.forEach(s=>s.creneaux.forEach(c=>{ delete c.nom; delete c.salle; delete c.inscritsLe; }));
+  g.sessions.forEach(s=>s.creneaux.forEach(c=>{ delete c.nom; delete c.salle; delete c.inscritsLe; delete c.coAnimateurIds; }));
   g.demandes.forEach(d=>(d.creneaux||[]).forEach(v=>{ delete v.creneauId; }));
   return g;
 }
@@ -370,6 +402,8 @@ function eleveNom(e){ return e ? ((e.prenom||'')+' '+(e.nom||'')).trim() : '(él
 function eleveNomFormel(e){ return e ? (String(e.nom||'').toUpperCase()+' '+(e.prenom||'')).trim() : ''; }
 function horaireTxt(c){ return (c.heureDebut||'')+'–'+(c.heureFin||''); }
 function semaineTxt(sem){ return (!sem||sem==='AB') ? 'Toutes les semaines' : 'Semaine '+sem; }
+function slotAnimIds(c){ return [...new Set([c.animateurId, ...(Array.isArray(c.coAnimateurIds)?c.coAnimateurIds:[])].filter(Boolean))]; }
+function slotAnimNoms(c, court){ const ns=slotAnimIds(c).map(id=>{ const p=persoById(id); return p ? (court ? (p.prenom?p.prenom[0]+'. ':'')+p.nom : persoNom(p)) : ''; }).filter(Boolean); return ns.join(' + '); }
 function slotNom(c){ return (c.nom&&c.nom.trim()) ? c.nom.trim() : 'Créneau '+(JOURS_COURTS[c.jour]||c.jour)+' '+(c.heureDebut||'').replace(':','h'); }
 function slotLabelLong(c){ const sem=(c.semaine&&c.semaine!=='AB')?' · sem. '+c.semaine:''; return slotNom(c)+' · '+(JOURS_COURTS[c.jour]||c.jour)+' '+horaireTxt(c)+sem; }
 function creneauShortLabel(c){ const sem=(c.semaine&&c.semaine!=='AB')?' (sem. '+c.semaine+')':''; return c.jour+' '+String(c.heureDebut).replace(':','h')+' – '+String(c.heureFin).replace(':','h')+sem; }
@@ -407,35 +441,41 @@ function createSlot(s, data){
   logJ({type:'nouveau-creneau', sessionId:s.id, creneauId:c.id, detail:slotLabelLong(c)});
   saveDB(); return c;
 }
-const SLOT_FIELDS = {nom:'Nom', jour:'Jour', horaire:'Horaire', salle:'Salle', animateurId:'Animateur', capacite:'Capacité', semaine:'Semaine', statut:'Statut', debutBudget:'Début du comptage'};
+const SLOT_FIELDS = {nom:'Nom', jour:'Jour', horaire:'Horaire', salle:'Salle', animateurId:'Animateur', coAnimateurIds:'Coanimation', capacite:'Capacité', semaine:'Semaine', statut:'Statut', debutBudget:'Début du comptage'};
 function fmtField(k, v){
   if(k==='animateurId') return persoNom(persoById(v))||'non attribué';
+  if(k==='coAnimateurIds') return (v||[]).map(id=>persoNom(persoById(id))).filter(Boolean).join(' + ')||'aucune';
+  if(k==='horaire'){ const x=DB.horaires.find(y=>y.debut+'–'+y.fin===v); return x&&x.label ? x.label+' '+v : v; }
   if(k==='semaine') return semaineTxt(v);
   if(k==='statut') return v==='attente'?'en attente':'ouvert';
-  return (v===''||v==null) ? '—' : String(v);
+  return (v===''||v==null) ? 'non renseigné' : String(v);
 }
 /** Modifie un créneau en place (plus besoin de dupliquer puis supprimer). */
 function updateSlot(s, c, changes){
-  const parts=[];
+  const parts=[], ch={};
   if('heureDebut' in changes || 'heureFin' in changes){
     const before=horaireTxt(c); const hd=changes.heureDebut||c.heureDebut, hf=changes.heureFin||c.heureFin;
-    if(hd+'–'+hf!==before) parts.push('horaire '+before+' → '+hd+'–'+hf);
+    if(hd+'–'+hf!==before){ ch.horaire=[before, hd+'–'+hf]; parts.push('horaire '+fmtField('horaire',before)+' → '+fmtField('horaire',hd+'–'+hf)); }
     c.heureDebut=hd; c.heureFin=hf; delete changes.heureDebut; delete changes.heureFin;
   }
   Object.keys(changes).forEach(k=>{
     let v=changes[k]; if(k==='capacite') v=Math.max(1, parseInt(v,10)||1);
     if(k==='nom'||k==='salle') v=String(v||'').trim();
+    if(k==='coAnimateurIds'){ v=[...new Set((v||[]).filter(x=>x&&x!==c.animateurId))]; const old=c.coAnimateurIds||[];
+      if(old.length===v.length && old.every((x,i)=>x===v[i])) return; ch[k]=[old.slice(), v.slice()]; parts.push('coanimation '+fmtField(k,old)+' → '+fmtField(k,v)); c[k]=v; return; }
     if(c[k]===v || (c[k]==null && (v===''||v==null))) return;
+    ch[k]=[c[k]==null?'':c[k], v];
     if(k==='nom') parts.push(c.nom ? 'renommé « '+c.nom+' » → « '+(v||slotNom(Object.assign({},c,{nom:''})))+' »' : 'nommé « '+v+' »');
     else parts.push((SLOT_FIELDS[k]||k).toLowerCase()+' '+fmtField(k,c[k])+' → '+fmtField(k,v));
     c[k]=v;
+    if(k==='animateurId' && v && Array.isArray(c.coAnimateurIds)) c.coAnimateurIds=c.coAnimateurIds.filter(x=>x!==v);
   });
   if(changes.statut==='actif' && c.eleves.length && !c.debutBudget){ const t=todayIso(); const dS=s.dateDebut||DB.calendrier.dateRentree||''; if(dS && t>dS) c.debutBudget=t; }
-  if(parts.length){ logJ({type:'creneau', sessionId:s.id, creneauId:c.id, detail:parts.join(', ')}); saveDB(); }
+  if(parts.length){ logJ({type:'creneau', sessionId:s.id, creneauId:c.id, detail:parts.join(', '), changes:ch}); saveDB(); }
   return parts;
 }
 function duplicateSlot(s, c, data, withEleves){
-  const n=createSlot(s, Object.assign({nom:c.nom?c.nom+' (copie)':'', jour:c.jour, heureDebut:c.heureDebut, heureFin:c.heureFin, salle:c.salle||'', animateurId:c.animateurId, capacite:c.capacite, semaine:c.semaine, statut:c.statut||'actif'}, data||{}));
+  const n=createSlot(s, Object.assign({nom:c.nom?c.nom+' (copie)':'', jour:c.jour, heureDebut:c.heureDebut, heureFin:c.heureFin, salle:c.salle||'', animateurId:c.animateurId, coAnimateurIds:(c.coAnimateurIds||[]).slice(), capacite:c.capacite, semaine:c.semaine, statut:c.statut||'actif'}, data||{}));
   if(withEleves){ n.eleves=c.eleves.slice(); const t=nowIso(); n.eleves.forEach(e=>n.inscritsLe[e]=t); n.debutBudget=c.debutBudget||''; saveDB(); }
   return n;
 }
@@ -491,15 +531,15 @@ function getSuiviPeriodes(session){
 }
 function getSessionAnimateurs(session){
   const map=new Map();
-  session.creneaux.forEach(c=>{ if(!c.animateurId) return;
-    if(!map.has(c.animateurId)) map.set(c.animateurId,{id:c.animateurId, nom:persoNom(persoById(c.animateurId))||'Personnel supprimé', creneaux:[], eleveIds:new Set()});
-    const a=map.get(c.animateurId); a.creneaux.push(c); c.eleves.forEach(e=>a.eleveIds.add(e)); });
+  session.creneaux.forEach(c=>slotAnimIds(c).forEach(aid=>{
+    if(!map.has(aid)) map.set(aid,{id:aid, nom:persoNom(persoById(aid))||'Personnel supprimé', creneaux:[], eleveIds:new Set()});
+    const a=map.get(aid); a.creneaux.push(c); c.eleves.forEach(e=>a.eleveIds.add(e)); }));
   return map;
 }
 function getSuiviStudents(session){
   const map=new Map();
   session.creneaux.forEach(c=>c.eleves.forEach(eid=>{ const el=eleveById(eid); if(!el) return;
-    if(!map.has(eid)) map.set(eid,{eleve:el, animateurIds:new Set()}); if(c.animateurId) map.get(eid).animateurIds.add(c.animateurId); }));
+    if(!map.has(eid)) map.set(eid,{eleve:el, animateurIds:new Set()}); slotAnimIds(c).forEach(a=>map.get(eid).animateurIds.add(a)); }));
   return map;
 }
 function suiviAggregate(sessionId, eleveId, periodeId){
@@ -654,6 +694,71 @@ function applyEleveImport(plan, partisIds){
   saveDB();
 }
 
+/* ── Liste à diffuser : bilan net, regroupé ──────────────────────── */
+/** À partir des entrées choisies du journal : nouveaux créneaux, créneaux modifiés (bilan net),
+ *  composition des créneaux existants (arrivées et départs nets), créneaux supprimés. */
+function buildDiffusion(s, js){
+  js=js.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const exists=id=>s.creneaux.find(c=>c.id===id)||null;
+  const created=new Set(js.filter(j=>j.type==='nouveau-creneau').map(j=>j.creneauId));
+  const deleted=new Map(); js.filter(j=>j.type==='suppression-creneau').forEach(j=>deleted.set(j.creneauId, j.detail));
+  const nouveaux=sortSlots([...created].map(exists).filter(Boolean));
+  const supprimes=[...deleted].filter(([id])=>!created.has(id)).map(([,d])=>d);
+  // Modifications des créneaux déjà connus : première valeur → dernière valeur, sans les allers-retours
+  const mod=new Map();
+  js.filter(j=>j.type==='creneau' && !created.has(j.creneauId) && exists(j.creneauId)).forEach(j=>{
+    if(!mod.has(j.creneauId)) mod.set(j.creneauId,{fields:{}, textes:[]});
+    const m=mod.get(j.creneauId);
+    if(j.changes) Object.entries(j.changes).forEach(([k,[a,b]])=>{ if(!(k in m.fields)) m.fields[k]=[a,b]; else m.fields[k][1]=b; });
+    else m.textes.push(j.detail);
+  });
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const modifies=sortSlots([...mod.keys()].map(exists)).map(c=>{ const m=mod.get(c.id);
+    const changes=Object.entries(m.fields).filter(([,[a,b]])=>!same(a,b)).map(([k,[a,b]])=>({k, label:(SLOT_FIELDS[k]||k).toLowerCase(), de:fmtField(k,a), vers:fmtField(k,b)}));
+    return {c, changes, textes:m.textes}; }).filter(x=>x.changes.length||x.textes.length);
+  // Composition : bilan net par (créneau, élève)
+  const ops=new Map(); const push=(cid,eid,op)=>{ if(created.has(cid)||deleted.has(cid)||!exists(cid)) return; const k=cid+'|'+eid; if(!ops.has(k)) ops.set(k,[]); ops.get(k).push(op); };
+  js.forEach(j=>{
+    if(j.type==='inscription') push(j.creneauId, j.eleveId, {sens:'+'});
+    else if(j.type==='retrait') push(j.creneauId, j.eleveId, {sens:'-'});
+    else if(j.type==='transfert'){ push(j.creneauId, j.eleveId, {sens:'-', vers:j.versId}); push(j.versId, j.eleveId, {sens:'+', de:j.creneauId}); }
+  });
+  const comp=new Map();
+  ops.forEach((list,k)=>{ const [cid,eid]=k.split('|'); const avant=list[0].sens==='-', apres=list[list.length-1].sens==='+';
+    if(avant===apres) return; if(!comp.has(cid)) comp.set(cid,{plus:[], moins:[]});
+    const last=list[list.length-1];
+    if(apres) comp.get(cid).plus.push({e:eleveById(eid), de:last.de?exists(last.de):null});
+    else comp.get(cid).moins.push({e:eleveById(eid), vers:last.vers?exists(last.vers):null}); });
+  const byName=(a,b)=>String((a.e||{}).nom).localeCompare(String((b.e||{}).nom),'fr');
+  const composition=sortSlots([...comp.keys()].map(exists)).map(c=>({c, plus:comp.get(c.id).plus.filter(x=>x.e).sort(byName), moins:comp.get(c.id).moins.filter(x=>x.e).sort(byName)})).filter(x=>x.plus.length||x.moins.length);
+  return {nouveaux, modifies, composition, supprimes, vide:!(nouveaux.length||modifies.length||composition.length||supprimes.length)};
+}
+/** Textes courts réutilisés à l'écran, à l'impression et dans le message. */
+function quandTxt(c){ const hr=horaireOf(c.heureDebut,c.heureFin); return c.jour.toLowerCase()+' '+(hr&&hr.label?hr.label+' ('+horaireTxt(c)+')':horaireTxt(c))+(c.semaine&&c.semaine!=='AB'?', semaine '+c.semaine:''); }
+function slotFicheTxt(c){ return [quandTxt(c), c.salle?'salle '+c.salle:'salle à préciser', slotAnimNoms(c,true)||'animateur à préciser'].join(' · '); }
+function eleveCourt(e){ return e ? (e.prenom||'')+' '+String(e.nom||'').toUpperCase()+' ('+(e.classe||'?')+')' : '?'; }
+/** « Salle : B14 (avant : B12) » ; sans « avant » quand il n'y avait rien. */
+function changeTxt(ch){ const lab=ch.label.charAt(0).toUpperCase()+ch.label.slice(1); const vide=/^(non renseigné|aucune|non attribué)$/.test(ch.de);
+  if(ch.k==='nom') return 'Nouveau nom : '+ch.vers+(vide?'':' (avant : '+ch.de+')');
+  return lab+' : '+ch.vers+(vide?'':' (avant : '+ch.de+')'); }
+function diffusionText(s, js){
+  const d=buildDiffusion(s, js); const L=[];
+  const last=lastDiffusion(s.id);
+  L.push('Devoirs faits · '+s.nom+' · changements '+(last?'depuis le '+fmtDateTime(last):'de la session')+' (au '+new Date().toLocaleDateString('fr-FR')+')');
+  if(d.vide){ L.push('', 'Aucun changement.'); return L.join('\n'); }
+  if(d.nouveaux.length){ L.push('', 'NOUVEAUX CRÉNEAUX');
+    d.nouveaux.forEach(c=>{ L.push('• '+slotNom(c)+' : '+slotFicheTxt(c)); const els=sortEleves(c.eleves.map(eleveById).filter(Boolean));
+      L.push('  '+(els.length ? els.length+' élève'+(els.length>1?'s':'')+' : '+els.map(eleveCourt).join(', ') : 'aucun élève pour l’instant')); }); }
+  if(d.modifies.length){ L.push('', 'CRÉNEAUX MODIFIÉS');
+    d.modifies.forEach(x=>L.push('• '+slotNom(x.c)+' ('+x.c.jour.toLowerCase()+') : '+[...x.changes.map(changeTxt), ...x.textes].join(' ; '))); }
+  if(d.composition.length){ L.push('', 'ÉLÈVES : ARRIVÉES ET DÉPARTS');
+    d.composition.forEach(x=>{ L.push('• '+slotNom(x.c)+' ('+slotFicheTxt(x.c)+') : '+x.c.eleves.length+' élève'+(x.c.eleves.length>1?'s':''));
+      if(x.plus.length) L.push('  + '+x.plus.map(p=>eleveCourt(p.e)+(p.de?' venant de '+slotNom(p.de):'')).join(', '));
+      if(x.moins.length) L.push('  − '+x.moins.map(m=>eleveCourt(m.e)+(m.vers?' parti vers '+slotNom(m.vers):'')).join(', ')); }); }
+  if(d.supprimes.length){ L.push('', 'CRÉNEAUX SUPPRIMÉS'); d.supprimes.forEach(t=>L.push('• '+t)); }
+  return L.join('\n');
+}
+
 /* ═══ Interface : outils, coquille, navigation ═══════════════════════ */
 /** Construit un élément. Le texte passe toujours par textContent (pas d'injection). */
 function h(tag, attrs, ...kids){
@@ -715,11 +820,14 @@ function ask(title, text, okLabel, danger){
       h('button',{class:'btn '+(danger?'danger':'pri'), onclick:()=>done(true)}, okLabel||'Confirmer')]});
   });
 }
+/** Selon le navigateur, getBoundingClientRect tient compte du zoom CSS ou non : on mesure. */
+function zoomRectFactor(){ const z=getZoom(); if(z===1) return 1; const t=document.createElement('div'); t.style.cssText='position:fixed;left:100px;top:0;width:10px;height:10px'; document.body.appendChild(t); const r=t.getBoundingClientRect().left; t.remove(); return r/100; }
 function closePop(){ document.querySelectorAll('.pop').forEach(p=>p.remove()); }
 function openPop(anchor, content){
   closePop(); const p=h('div',{class:'pop'}, content); document.body.appendChild(p);
-  const r=anchor.getBoundingClientRect(); const pw=p.offsetWidth, ph=p.offsetHeight;
-  let x=Math.min(r.left, window.innerWidth-pw-12), y=r.bottom+6; if(y+ph>window.innerHeight-10) y=Math.max(10, r.top-ph-6);
+  const z=getZoom(); const r0=anchor.getBoundingClientRect(); const zr=zoomRectFactor(); const r={left:r0.left/zr, top:r0.top/zr, bottom:r0.bottom/zr}; const pw=p.offsetWidth, ph=p.offsetHeight;
+  const W=window.innerWidth/z, H=window.innerHeight/z;
+  let x=Math.min(r.left, W-pw-12), y=r.bottom+6; if(y+ph>H-10) y=Math.max(10, r.top-ph-6);
   p.style.left=Math.max(10,x)+'px'; p.style.top=y+'px';
   setTimeout(()=>{ const off=e=>{ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('mousedown',off,true); } }; document.addEventListener('mousedown',off,true); },0);
   return p;
@@ -754,8 +862,34 @@ function go(view){ UI.view=view; closePop(); render(); window.scrollTo(0,0); }
 let _savedAt=null;
 _saveListeners.push(ok=>{ _savedAt=ok?new Date():null; const el=$('#savestate'); if(el) el.textContent=ok?'Enregistré à '+_savedAt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'⚠ Enregistrement local impossible'; });
 
+/* ── Zoom de l'interface (mémorisé dans ce navigateur) ─────────── */
+const ZOOMS=[0.9,1,1.1,1.25,1.4,1.6];
+function getZoom(){ let z=1; try{ z=parseFloat(localStorage.getItem('coordoDF_zoom'))||1; }catch(e){} return ZOOMS.includes(z)?z:1; }
+function applyZoom(z){ document.documentElement.style.setProperty('--zoom', z); try{ localStorage.setItem('coordoDF_zoom', String(z)); }catch(e){} }
+function zoomCtl(){
+  const z=getZoom(); const i=ZOOMS.indexOf(z);
+  const set=d=>{ const n=ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,i+d))]; applyZoom(n); closePop(); render(); };
+  return h('div',{class:'seg zoom', role:'group', 'aria-label':'Taille du texte'},
+    h('button',{onclick:()=>set(-1), disabled:i<=0, 'aria-label':'Réduire le texte', title:'Réduire le texte'}, 'A−'),
+    h('button',{onclick:()=>{ applyZoom(1); render(); }, title:'Taille normale'}, Math.round(z*100)+' %'),
+    h('button',{onclick:()=>set(1), disabled:i>=ZOOMS.length-1, 'aria-label':'Agrandir le texte', title:'Agrandir le texte', style:'font-size:16px;font-weight:700'}, 'A+'));
+}
+function baseVide(){ return !DB.eleves.length && !DB.sessions.length && !DB.personnels.length && !DB.coordo.demarre; }
+/** Écran d'ouverture (base vide) : importer ou démarrer de zéro. */
+function renderStart(app){
+  const imp=h('button',{class:'startbtn pri', onclick:()=>filePicker('.json', true, importJsonFiles)},
+    h('span',{class:'sb-t'}, 'Importer'), h('span',{class:'sb-x'}, 'Une sauvegarde de Gest’DF ou de Coordo’DF (.json). Vous pouvez aussi glisser le fichier sur cette page.'));
+  const zero=h('button',{class:'startbtn', onclick:()=>{ DB.coordo.demarre=true; saveDB(); UI.view='accueil'; render(); openSessionModal(null); }},
+    h('span',{class:'sb-t'}, 'Démarrer de zéro'), h('span',{class:'sb-x'}, 'Créer une première session, puis importer les élèves depuis Pronote.'));
+  app.appendChild(h('div',{class:'start'},
+    h('div',{class:'brand', style:'font-size:28px'}, 'Coordo', h('span',null,"'DF")),
+    h('p',{class:'muted', style:'margin:0;text-align:center;max-width:520px'}, 'Coordination du dispositif Devoirs faits. Les données restent dans ce navigateur.'),
+    h('div',{class:'startgrid'}, imp, zero),
+    h('div',{class:'bar'}, zoomCtl(), h('span',{class:'small muted'}, APP_VERSION))));
+}
 function render(){
   const app=$('#app'); app.innerHTML='';
+  if(baseVide()){ renderStart(app); return; }
   const s=activeSession();
   const nMod = s ? journalSince(s.id).length : 0;
   const header=h('header',{class:'top'},
@@ -765,14 +899,15 @@ function render(){
         DB.sessions.map(x=>h('option',{value:x.id, selected:x.id===(s&&s.id)}, x.nom+(x.dateDebut?' · '+fmtDate(x.dateDebut)+' → '+fmtDate(x.dateFin):''))))) : null,
     searchBox(),
     s ? h('button',{class:'modpill'+(nMod?'':' zero'), onclick:()=>{ UI.diffTab='mods'; go('diffusion'); }}, h('i'), nMod ? nMod+' modification'+(nMod>1?'s':'')+' à diffuser' : 'Rien de nouveau à diffuser') : null,
-    h('span',{class:'savestate', id:'savestate'}, _savedAt ? 'Enregistré à '+_savedAt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : 'Données dans ce navigateur'),
-    h('button',{class:'btn', onclick:exportBackup, title:'Sauvegarde compatible Gest’DF'}, 'Sauvegarder (.json)'));
+    zoomCtl(),
+    h('button',{class:'btn', onclick:()=>filePicker('.json', true, importJsonFiles), title:'Recharger une sauvegarde Coordo’DF ou Gest’DF, ou intégrer des retours de suivi'}, 'Importer'),
+    h('button',{class:'btn', onclick:exportBackup, title:'Sauvegarde complète de Coordo’DF'}, 'Sauvegarder (.json)'));
   const counts={eleves:DB.eleves.filter(e=>e.actif!==false).length, equipe:DB.personnels.length,
     voeux: s ? DB.demandes.filter(d=>d.sessionId===s.id).length : 0, diffusion:nMod};
   const nav=h('nav',{class:'side', 'aria-label':'Navigation'},
     VIEWS.map(v=>v.sep ? h('div',{class:'sep'}) : h('button',{class:UI.view===v.k?'on':'', onclick:()=>go(v.k)}, v.label,
       counts[v.k]!=null && counts[v.k]!==0 ? h('span',{class:'n'+(v.k==='diffusion'?' mod':'')}, counts[v.k]) : null)),
-    h('div',{class:'foot'}, 'Les données restent dans ce navigateur. Pensez à sauvegarder le .json.', h('br'), 'D’après Gest’Devoirs faits (Perdir Lab) · GPL-3.0'));
+    h('div',{class:'foot'}, h('div',{class:'savestate', id:'savestate', style:'font-weight:600;margin-bottom:4px'}, _savedAt ? 'Enregistré à '+_savedAt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : 'Données dans ce navigateur'), 'Les données restent dans ce navigateur. Pensez à sauvegarder le .json.', h('br'), 'D’après Gest’Devoirs faits (Perdir Lab) · GPL-3.0'));
   const main=h('main',{class:'view', id:'main'});
   app.append(header, h('div',{class:'layout'}, nav, main));
   const fn={accueil:viewAccueil, planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
@@ -789,7 +924,7 @@ function searchBox(){
   const run=()=>{
     close(); const q=normNom(inp.value); if(q.length<2) return;
     const s=activeSession(); items=[];
-    DB.eleves.filter(e=>normNom(e.prenom+' '+e.nom+' '+e.nom+' '+e.classe).includes(q)).slice(0,8).forEach(e=>items.push({lab:eleveNom(e), sub:e.classe+(e.actif===false?' · inactif':''), act:()=>openEleveCard(e.id)}));
+    DB.eleves.filter(e=>eleveMatches(e, inp.value)||normNom(e.classe).includes(q)).slice(0,8).forEach(e=>items.push({lab:eleveNom(e), sub:e.classe+(e.actif===false?' · inactif':''), act:()=>openEleveCard(e.id)}));
     if(s) sortSlots(s.creneaux).filter(c=>normNom(slotNom(c)+' '+(c.salle||'')+' '+c.jour).includes(q)).slice(0,6).forEach(c=>items.push({lab:slotNom(c), sub:c.jour+' '+horaireTxt(c), act:()=>{ UI.view='planning'; UI.openSlot=c.id; render(); }}));
     DB.personnels.filter(p=>normNom(p.prenom+' '+p.nom).includes(q)).slice(0,5).forEach(p=>items.push({lab:persoNom(p), sub:p.fonction||p.type||'', act:()=>{ UI.equipeFocus=p.id; go('equipe'); }}));
     if(!items.length) items.push({lab:'Aucun résultat', sub:'', act:null});
@@ -986,7 +1121,7 @@ function viewAccueil(main){
   today.forEach(c=>{ const v=NIV_COL[slotNiveau(c)]; const hr=horaireOf(c.heureDebut,c.heureFin);
     todayBox.appendChild(h('button',{class:'todaycard', style:'border-left-color:'+v.c, onclick:()=>{ UI.openSlot=c.id; go('planning'); }},
       h('span',{class:'small muted'}, (hr&&hr.label?hr.label+' · ':'')+horaireTxt(c)+' · '+(c.salle||'salle ?')),
-      h('b',null, slotNom(c)), h('span',{class:'small muted'}, (persoNom(persoById(c.animateurId))||'animateur ?')+' · '+c.eleves.length+'/'+c.capacite+' élèves'))); });
+      h('b',null, slotNom(c)), h('span',{class:'small muted'}, (slotAnimNoms(c,true)||'animateur ?')+' · '+c.eleves.length+'/'+c.capacite+' élèves'))); });
   main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start'}, todoBox, todayBox));
 }
 
@@ -1014,7 +1149,7 @@ function viewPlanning(main){
     h('span',{class:'muted small'}, s.creneaux.length+' créneau'+(s.creneaux.length>1?'x':'')+' · '+nIns+' inscription'+(nIns>1?'s':'')+' · '+nEl+' élève'+(nEl>1?'s':'')),
     h('button',{class:'btn', onclick:()=>openSessionModal(s)}, 'Session…'),
     h('button',{class:'btn pri', onclick:()=>openNewSlotModal(s, JOUR_DU()||'Lundi')}, '+ Nouveau créneau')));
-  main.appendChild(h('div',{class:'bar legend'}, ['6e','5e','4e','3e','mix'].map(k=>niveauChip(k, k==='mix'?'Mixte ou vide':k)), h('span',{class:'small muted'}, 'Couleur = niveau majoritaire des inscrits.'), mode==='grille'?h('span',{class:'small muted'}, 'Cliquez dans une case vide pour créer un créneau à cet horaire.'):null));
+  main.appendChild(h('div',{class:'bar legend'}, ['6e','5e','4e','3e','mix'].map(k=>niveauChip(k, k==='mix'?'Mixte ou vide':k)), h('span',{class:'small muted'}, 'Couleur = niveau majoritaire des inscrits.'), mode==='grille'?h('span',{class:'small muted'}, '« + » dans une case crée un créneau à cet horaire.'):null));
   const planning = mode==='grille' ? timeGrid(s) : weekColumns(s);
   main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start'},
     h('div',{class:'scrollx card', style:'flex:999 1 640px;min-width:0;padding:10px'}, planning, s.creneaux.length?null:h('div',{class:'empty', style:'margin-top:12px'}, 'Aucun créneau : cliquez dans la grille ou sur « + Nouveau créneau ».')),
@@ -1031,46 +1166,35 @@ function weekColumns(s){
   });
   return week;
 }
-/** Grille horaire : créneaux placés selon l'heure, repères M1–S4, couloirs pour les créneaux simultanés. */
+/** Grille par horaire : une ligne par horaire (M1…S4), une colonne par jour ; les créneaux simultanés s'empilent dans la case. */
 function timeGrid(s){
-  const PX=1.8, today=JOUR_DU();
-  const vis=s.creneaux.filter(slotVisible);
-  const starts=vis.map(c=>toMin(c.heureDebut)).filter(isFinite), ends=vis.map(c=>toMin(c.heureFin)).filter(isFinite);
-  const hs=DB.horaires.map(x=>[toMin(x.debut),toMin(x.fin)]);
-  let t0=starts.length?Math.min(...starts):Math.min(...hs.map(x=>x[0]).filter(x=>x>=toMin('11:00')), toMin('12:00'));
-  let t1=ends.length?Math.max(...ends):Math.max(...hs.map(x=>x[1]));
-  t0=Math.floor((t0-10)/30)*30; t1=Math.ceil((t1+10)/30)*30; if(t1-t0<180) t1=t0+180;
-  const H=(t1-t0)*PX, y=m=>(m-t0)*PX;
+  const today=JOUR_DU(); const vis=s.creneaux.filter(slotVisible);
+  const rows=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut));
+  const rowOf=c=>{ const ex=rows.findIndex(x=>x.debut===c.heureDebut&&x.fin===c.heureFin); if(ex>=0) return ex;
+    let best=0, d=Infinity; rows.forEach((x,i)=>{ const e=Math.abs(toMin(x.debut)-toMin(c.heureDebut)); if(e<d){ d=e; best=i; } }); return best; };
+  const cells={}; vis.forEach(c=>{ const k=rowOf(c)+'|'+c.jour; (cells[k]=cells[k]||[]).push(c); });
   const grid=h('div',{class:'tgrid'}, h('div'), JOURS.map(j=>h('div',{class:'thead'+(j===today?' today':'')}, j, h('span',null, String(vis.filter(c=>c.jour===j).length||'')))));
-  const axis=h('div',{class:'taxis', style:'height:'+H+'px'});
-  DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).forEach(x=>{ const m=toMin(x.debut); if(m<t0||m>t1) return;
-    axis.appendChild(h('div',{class:'tlab', style:'top:'+(y(m)-7)+'px'}, h('b',null,x.label||''), ' '+x.debut)); });
-  grid.appendChild(axis);
-  JOURS.forEach(jour=>{
-    const col=h('div',{class:'tcol'+(jour===today?' today':''), style:'height:'+H+'px'});
-    DB.horaires.forEach(x=>{ const a=toMin(x.debut), b=toMin(x.fin); if(b<t0||a>t1) return;
-      const cell=h('div',{class:'tcell', title:'Créer un créneau '+jour.toLowerCase()+' '+horaireLabel(x), style:'top:'+y(a)+'px;height:'+((b-a)*PX)+'px'});
-      cell.addEventListener('click', ()=>openNewSlotModal(s, jour, x.debut, x.fin)); col.appendChild(cell); });
-    // couloirs
-    const list=vis.filter(c=>c.jour===jour).sort((a,b)=>toMin(a.heureDebut)-toMin(b.heureDebut)||toMin(b.heureFin)-toMin(a.heureFin));
-    let cluster=[], cEnd=-1; const flush=()=>{ const lanes=[]; cluster.forEach(o=>{ let i=lanes.findIndex(e=>e<=toMin(o.c.heureDebut)); if(i<0){ i=lanes.length; lanes.push(0); } lanes[i]=toMin(o.c.heureFin); o.lane=i; }); cluster.forEach(o=>o.n=lanes.length); cluster=[]; };
-    const placed=list.map(c=>({c}));
-    placed.forEach(o=>{ const a=toMin(o.c.heureDebut); if(cluster.length && a>=cEnd){ flush(); cEnd=-1; } cluster.push(o); cEnd=Math.max(cEnd,toMin(o.c.heureFin)); }); flush();
-    placed.forEach(o=>{ const a=toMin(o.c.heureDebut), b=toMin(o.c.heureFin);
-      const card=slotCard(s,o.c,true); if(o.n>1) card.classList.add('narrow'); card.style.cssText+=';position:absolute;top:'+(y(a)+1)+'px;height:'+Math.max(30,(b-a)*PX-3)+'px;left:calc('+(o.lane*100/o.n)+'% + 3px);width:calc('+(100/o.n)+'% - 6px)';
-      col.appendChild(card); });
-    grid.appendChild(col);
+  rows.forEach((x,i)=>{
+    const used=JOURS.some(j=>cells[i+'|'+j]);
+    grid.appendChild(h('div',{class:'trow-lab'+(used?'':' vide')}, h('b',null,x.label||''), h('span',null,x.debut), h('span',null,x.fin)));
+    JOURS.forEach(j=>{
+      const list=sortSlots(cells[i+'|'+j]||[]);
+      const cell=h('div',{class:'tcell'+(j===today?' today':'')+(used?'':' vide')});
+      list.forEach(c=>cell.appendChild(slotCard(s,c,true)));
+      cell.appendChild(h('button',{class:'tadd', title:'Nouveau créneau '+j.toLowerCase()+' '+horaireLabel(x), 'aria-label':'Nouveau créneau '+j+' '+horaireLabel(x), onclick:()=>openNewSlotModal(s, j, x.debut, x.fin)}, '+'));
+      grid.appendChild(cell);
+    });
   });
   return grid;
 }
 function slotCard(s,c,inGrid){
   const nMod=UI.highlight ? slotModCount(s.id,c.id) : 0;
-  const anim=persoById(c.animateurId); const att=(c.statut||'actif')==='attente';
+  const att=(c.statut||'actif')==='attente';
   const nk=slotNiveau(c), nv=NIV_COL[nk]; const hr=horaireOf(c.heureDebut,c.heureFin);
   const card=h('button',{class:'slot'+(inGrid?' ing':'')+(nMod?' mod':'')+(att?' att':''), style:'--niv:'+nv.c, onclick:()=>{ UI.openSlot=c.id; renderSlotDrawer(s,c); }, 'aria-label':'Ouvrir '+slotNom(c), title:slotNom(c)+' · '+c.jour+' '+horaireTxt(c)+(c.salle?' · '+c.salle:'')},
-    h('div',{class:'t1'}, h('span',null,(hr&&hr.label?hr.label+' · ':'')+horaireTxt(c)), h('span',null, c.semaine&&c.semaine!=='AB'?h('span',{class:'badge'},'Sem. '+c.semaine):null, att?h('span',{class:'badge att'},'En attente'):null, inGrid?null:niveauChip(nk))),
+    h('div',{class:'t1'}, h('span',null, inGrid ? (hr?'':'hors grille '+horaireTxt(c)) : (hr&&hr.label?hr.label+' · ':'')+horaireTxt(c)), h('span',null, c.semaine&&c.semaine!=='AB'?h('span',{class:'badge'},'Sem. '+c.semaine):null, att?h('span',{class:'badge att'},'En attente'):null, inGrid?null:niveauChip(nk))),
     h('div',{class:'nm'}, slotNom(c)),
-    h('div',{class:'sub'}, [c.salle||'Salle ?', anim?persoNom(anim):'Animateur ?'].join(' · ')),
+    h('div',{class:'sub'}, [c.salle||'Salle ?', slotAnimNoms(c,true)||'Animateur ?'].join(' · ')),
     h('div',{class:'t2'}, h('span',{class:'fill'}, h('span',{style:'width:'+Math.min(100,Math.round(c.eleves.length/Math.max(1,c.capacite)*100))+'%;background:'+(c.eleves.length>c.capacite?'#B91C1C':nv.c)})),
       h('b',{style:c.eleves.length>c.capacite?'color:#B91C1C':''}, c.eleves.length+'/'+c.capacite), nMod?h('span',{class:'m', title:nMod+' changement(s) à diffuser'}, '● '+nMod):null));
   // Dépôt d'un élève glissé
@@ -1086,7 +1210,7 @@ function poolPanel(s){
   const enrolled=new Set(s.creneaux.flatMap(c=>c.eleves));
   const voeux=DB.demandes.filter(d=>d.sessionId===s.id && !enrolled.has(d.eleveId)).map(d=>eleveById(d.eleveId)).filter(Boolean);
   let list;
-  if(q.trim().length>=2){ const n=normNom(q); list=sortEleves(DB.eleves.filter(e=>e.actif!==false && normNom(e.prenom+' '+e.nom+' '+e.classe).includes(n))).slice(0,40); }
+  if(q.trim().length>=2){ const n=normNom(q); list=sortEleves(DB.eleves.filter(e=>e.actif!==false && (eleveMatches(e,q) || normNom(e.classe).includes(n)))).slice(0,40); }
   else list=sortEleves(voeux);
   const box=h('div',{style:'display:flex;flex-direction:column;gap:6px'});
   list.forEach(e=>{
@@ -1267,6 +1391,7 @@ function renderSlotDrawer(s, c){
   const left=h('section',{class:'card', style:'flex:1 1 360px;max-width:440px;display:flex;flex-direction:column;gap:14px;align-self:flex-start'},
     h('label',{class:'f'}, 'Nom du créneau', nom),
     h('div',{class:'grid2'}, h('label',{class:'f'},'Jour',j), h('label',{class:'f'},'Horaire',hs), h('label',{class:'f'},'Salle',salle), h('label',{class:'f'},'Animateur',an), h('label',{class:'f'},'Capacité',cap), h('label',{class:'f'},'Semaine',sem)),
+    coAnimField(s, c, commit),
     h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg);border-radius:var(--r)'},
       h('span',null, h('b',null, att?'En attente':'Ouvert'), att?' · hors budget':(c.eleves.length?' · compté dans le budget':' · hors budget (aucun élève)')),
       h('button',{class:'btn sm', onclick:()=>commit({statut:att?'actif':'attente'})}, att?'Ouvrir le créneau':'Mettre en attente')),
@@ -1328,16 +1453,16 @@ function addBox(s, c){
   const inp=h('input',{type:'text', value:st.q, placeholder:'Classe (6e3), nom, ou plusieurs noms séparés par des virgules…', style:'flex:1', 'aria-label':'Ajouter des élèves'});
   const cands=h('div',{class:'cands'}); const btn=h('button',{class:'btn pri'}, 'Inscrire ↵');
   const matches=()=>{
-    const q=st.q.trim(); if(q.length<2) return [];
-    const terms=q.split(/[,;\n]+/).map(t=>normNom(t)).filter(t=>t.length>=2);
-    const act=DB.eleves.filter(e=>e.actif!==false);
-    const out=new Map();
-    terms.forEach(t=>{ act.forEach(e=>{ const cl=normNom(e.classe), full=normNom(e.prenom+' '+e.nom), rev=normNom(e.nom+' '+e.prenom);
-      if(cl===t || full.includes(t) || rev.includes(t)) out.set(e.id,e); }); });
-    return sortEleves([...out.values()]).slice(0,60);
+    const q=st.q.trim(); if(!q) return [];
+    const terms=q.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+    const act=DB.eleves.filter(e=>e.actif!==false); const out=new Map();
+    terms.forEach(term=>act.forEach(e=>{ if(eleveMatches(e, term)) out.set(e.id,e); }));
+    return sortEleves([...out.values()]).slice(0,80);
   };
   const draw=()=>{
     cands.innerHTML=''; const list=matches(); const toAdd=list.filter(e=>!c.eleves.includes(e.id)&&!st.off.has(e.id));
+    if(!list.length && st.q.trim()){ const cls=[...new Set(DB.eleves.filter(e=>e.actif!==false).map(e=>e.classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+      cands.appendChild(h('div',{class:'small muted'}, 'Aucun élève pour « '+st.q.trim()+' ». Classes de la base : '+(cls.slice(0,24).join(', ')||'aucune')+(cls.length>24?'…':''))); }
     list.forEach(e=>{ const deja=c.eleves.includes(e.id); const on=!deja&&!st.off.has(e.id); const n=eleveSlots(s,e.id).length;
       const b=h('button',{class:'cand'+(on?' on':'')+(deja?' dis':''), disabled:deja, 'aria-pressed':on?'true':'false'}, on?'☑':'☐', ' '+eleveNom(e)+' · '+(e.classe||'?')+' · ', regBadge(e.regime), deja?' · déjà inscrit':(n?' · déjà sur '+n+' créneau'+(n>1?'x':''):''));
       b.addEventListener('click', ()=>{ st.off.has(e.id)?st.off.delete(e.id):st.off.add(e.id); draw(); inp.focus(); }); cands.appendChild(b); });
@@ -1351,6 +1476,16 @@ function addBox(s, c){
   setTimeout(draw,0);
   return h('div',{class:'addbox'}, h('div',{style:'display:flex;gap:8px;align-items:center'}, inp, btn), cands,
     h('div',{class:'small muted'}, 'Tapez une classe, un nom ou plusieurs noms. Cliquez pour décocher. Entrée inscrit les élèves cochés.'));
+}
+/** Coanimation : animateurs supplémentaires du créneau (ajout, retrait). */
+function coAnimField(s, c, commit){
+  const co=(c.coAnimateurIds||[]).filter(id=>id!==c.animateurId);
+  const add=h('select',{'aria-label':'Ajouter un coanimateur'}, h('option',{value:''}, co.length?'+ Ajouter':'+ Ajouter un coanimateur'),
+    DB.personnels.filter(p=>p.id!==c.animateurId && !co.includes(p.id)).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr')).map(p=>h('option',{value:p.id}, persoNom(p)+(p.fonction?' · '+p.fonction:''))));
+  add.addEventListener('change', ()=>{ if(!add.value) return; if(!c.animateurId) commit({animateurId:add.value}); else commit({coAnimateurIds:[...co, add.value]}); });
+  return h('div',{class:'f', style:'display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--tx2)'}, 'Coanimation',
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;align-items:center'}, co.map(id=>h('span',{class:'cand'}, persoNom(persoById(id))||'?',
+      h('button',{class:'btn sm ghost', 'aria-label':'Retirer '+persoNom(persoById(id)), onclick:()=>commit({coAnimateurIds:co.filter(x=>x!==id)})}, '✕'))), add));
 }
 function openDuplicateModal(s,c){
   const sem=c.semaine||'AB'; const j=jourSelect(c.jour), hs=horaireSelect(c.heureDebut,c.heureFin), se=semaineSelect(sem==='A'?'B':sem==='B'?'A':'AB'), an=persoSelect(c.animateurId);
@@ -1372,7 +1507,7 @@ function viewEleves(main){
   const enrolled=s?new Set(s.creneaux.flatMap(c=>c.eleves)):new Set();
   const q=normNom(st.q);
   const list=all.filter(e=>(st.inactifs||e.actif!==false) && (!st.niveau||e.niveau===st.niveau) && (!st.classe||e.classe===st.classe)
-    && (!st.regime||(st.regime==='?'?!e.regime:e.regime===st.regime)) && (!st.sansCreneau||!enrolled.has(e.id)) && (!q||normNom(e.prenom+' '+e.nom+' '+e.nom+' '+e.prenom+' '+e.classe).includes(q)));
+    && (!st.regime||(st.regime==='?'?!e.regime:e.regime===st.regime)) && (!st.sansCreneau||!enrolled.has(e.id)) && (!q||eleveMatches(e, st.q)||normNom(e.classe).includes(q)));
   const nAct=DB.eleves.filter(e=>e.actif!==false).length, nSansReg=DB.eleves.filter(e=>e.actif!==false&&!e.regime).length;
   main.appendChild(h('div',{class:'bar'}, h('h1',null,'Élèves'), h('span',{class:'muted'}, nAct+' actif'+(nAct>1?'s':'')),
     h('span',{class:'spacer'}),
@@ -1524,11 +1659,11 @@ function viewEquipe(main){
   if(!DB.personnels.length){ main.appendChild(h('div',{class:'empty'}, 'Aucun personnel. Importez la liste des professeurs (CSV ou copier-coller) et ajoutez les AED, assistants pédagogiques, etc.')); return; }
   const tb=h('tbody');
   DB.personnels.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr')).forEach(p=>{
-    const slots=s?sortSlots(s.creneaux.filter(c=>c.animateurId===p.id)):[];
+    const slots=s?sortSlots(s.creneaux.filter(c=>slotAnimIds(c).includes(p.id))):[];
     const disp=s?DB.candidatures.filter(c=>c.sessionId===s.id&&c.personnelId===p.id).length:0;
     const nb=h('button',{class:'linkbtn'}, persoNom(p)); nb.addEventListener('click', ()=>openPersoModal(p));
     tb.appendChild(h('tr',{class:UI.equipeFocus===p.id?'new':''}, h('td',null,nb), h('td',null,p.fonction||''), h('td',null,p.type||''),
-      h('td',null, slots.length?h('div',{style:'display:flex;flex-wrap:wrap;gap:4px'}, slots.map(c=>h('button',{class:'cand', onclick:()=>{ UI.view='planning'; UI.openSlot=c.id; render(); }}, slotNom(c)+' · '+JOURS_COURTS[c.jour]+' '+c.heureDebut))):h('span',{class:'muted'},'—')),
+      h('td',null, slots.length?h('div',{style:'display:flex;flex-wrap:wrap;gap:4px'}, slots.map(c=>h('button',{class:'cand', onclick:()=>{ UI.view='planning'; UI.openSlot=c.id; render(); }}, slotNom(c)+' · '+JOURS_COURTS[c.jour]+' '+c.heureDebut+(c.animateurId!==p.id?' (co)':'')))):h('span',{class:'muted'},'—')),
       h('td',{class:'muted'}, disp?disp+' disponibilité'+(disp>1?'s':''):'')));
   });
   UI.equipeFocus=null;
@@ -1541,9 +1676,9 @@ function openPersoModal(p){
   const nom=h('input',{type:'text', value:p?p.nom:''}), pre=h('input',{type:'text', value:p?p.prenom:''}), fn=h('input',{type:'text', value:p?p.fonction||'':'', placeholder:'ex. AED, Mathématiques…'});
   const ty=h('select',null, ['Enseignant','Autre'].map(t=>h('option',{selected:p?p.type===t:t==='Enseignant'},t)));
   const foot=[];
-  if(p) foot.push(h('button',{class:'btn danger', style:'margin-right:auto', onclick:async()=>{ const n=DB.sessions.reduce((a,x)=>a+x.creneaux.filter(c=>c.animateurId===p.id).length,0);
+  if(p) foot.push(h('button',{class:'btn danger', style:'margin-right:auto', onclick:async()=>{ const n=DB.sessions.reduce((a,x)=>a+x.creneaux.filter(c=>slotAnimIds(c).includes(p.id)).length,0);
     if(!await ask('Supprimer '+persoNom(p), n?n+' créneau(x) deviendront « non attribués ».':'Supprimer cette personne ?', 'Supprimer', true)) return;
-    snapshot('suppression d’un personnel'); DB.personnels=DB.personnels.filter(x=>x.id!==p.id); DB.candidatures=DB.candidatures.filter(c=>c.personnelId!==p.id); DB.sessions.forEach(x=>x.creneaux.forEach(c=>{ if(c.animateurId===p.id) c.animateurId=null; })); saveDB(); closeModal(); render(); toast('Personnel supprimé', true); }}, 'Supprimer'));
+    snapshot('suppression d’un personnel'); DB.personnels=DB.personnels.filter(x=>x.id!==p.id); DB.candidatures=DB.candidatures.filter(c=>c.personnelId!==p.id); DB.sessions.forEach(x=>x.creneaux.forEach(c=>{ if(c.coAnimateurIds) c.coAnimateurIds=c.coAnimateurIds.filter(i=>i!==p.id); if(c.animateurId===p.id){ c.animateurId=(c.coAnimateurIds||[]).shift()||null; } })); saveDB(); closeModal(); render(); toast('Personnel supprimé', true); }}, 'Supprimer'));
   foot.push(h('button',{class:'btn',onclick:closeModal},'Annuler'), h('button',{class:'btn pri', onclick:()=>{
     if(!nom.value.trim()||!pre.value.trim()){ toast('Nom et prénom requis'); return; }
     snapshot('personnel'); if(p){ p.nom=nom.value.trim(); p.prenom=pre.value.trim(); p.fonction=fn.value.trim(); p.type=ty.value; }
@@ -1613,7 +1748,7 @@ function viewPropositions(main, s){
   sortSlots(s.creneaux).forEach(c=>{
     const ds=[]; dem.forEach(d=>d.creneaux.forEach(v=>{ if(matchVoeu(s,v)===c) ds.push({eid:d.eleveId, rang:v.rang}); })); ds.sort((a,b)=>a.rang-b.rang);
     const anim=persoById(c.animateurId);
-    const card=h('div',{class:'card'}, h('div',{class:'bar'}, h('h3',null, slotNom(c)), h('span',{class:'muted'}, c.jour+' '+horaireTxt(c)+' · '+(anim?persoNom(anim):'non attribué')+' · '+c.eleves.length+'/'+c.capacite)));
+    const card=h('div',{class:'card'}, h('div',{class:'bar'}, h('h3',null, slotNom(c)), h('span',{class:'muted'}, c.jour+' '+horaireTxt(c)+' · '+(slotAnimNoms(c,true)||'non attribué')+' · '+c.eleves.length+'/'+c.capacite)));
     if(!ds.length) card.appendChild(h('div',{class:'muted small'},'Aucun vœu pour ce créneau.'));
     else card.appendChild(h('table',{class:'t'}, h('tbody',null, ds.map(x=>{ const e=eleveById(x.eid); if(!e) return null; const n=eleveSlots(s,e.id).length; const ins=c.eleves.includes(e.id);
       return h('tr',null, h('td',{style:'width:50px'},'#'+x.rang), h('td',null,eleveNom(e)+' · '+e.classe), h('td',null,regBadge(e.regime)), h('td',{class:'muted small'}, n&&!ins?'déjà sur '+n+' créneau(x)':''),
@@ -1727,7 +1862,7 @@ function statsCard(s){
   const ids=Object.keys(insPar); const niv={'6e':0,'5e':0,'4e':0,'3e':0}; ids.forEach(id=>{ const e=eleveById(id); if(e&&niv[e.niveau]!=null) niv[e.niveau]++; });
   const reg={DP:0,EXT:0,INT:0,'?':0}; ids.forEach(id=>{ const e=eleveById(id); reg[(e&&e.regime)||'?']=(reg[(e&&e.regime)||'?']||0)+1; });
   const freq={1:0,2:0,3:0,'4+':0}; Object.values(insPar).forEach(n=>{ freq[n>=4?'4+':n]++; });
-  const anim=DB.personnels.filter(p=>s.creneaux.some(c=>c.animateurId===p.id)).length;
+  const anim=DB.personnels.filter(p=>s.creneaux.some(c=>slotAnimIds(c).includes(p.id))).length;
   return h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h3',null,'Chiffres de la session'),
     h('div',{style:'display:flex;flex-wrap:wrap;gap:10px'}, statBox(ids.length,'élèves inscrits'), statBox(s.creneaux.length,'créneaux'), statBox(Object.values(insPar).reduce((a,b)=>a+b,0),'inscriptions'), statBox(anim,'animateurs'), statBox(DB.desinscriptions.filter(d=>d.sessionId===s.id).length,'désinscriptions')),
     h('div',{class:'small'}, 'Par niveau : '+Object.entries(niv).map(([k,v])=>k+' '+v).join(' · ')+'   |   Régime : '+reg.DP+' DP · '+reg.EXT+' externes'+(reg.INT?' · '+reg.INT+' internes':'')+(reg['?']?' · '+reg['?']+' non renseigné(s)':'')+'   |   Créneaux par élève : '+Object.entries(freq).map(([k,v])=>k+' : '+v).join(' · ')));
@@ -1736,7 +1871,7 @@ function statsCard(s){
 /* ── Mini-application de l'animateur (retour au format commun) ───── */
 function downloadTeacherApp(s, p, a){
   const eleves=sortEleves([...a.eleveIds].map(eleveById).filter(Boolean)).map(el=>({id:el.id, nom:el.nom||'', prenom:el.prenom||'', classe:el.classe||'', regime:el.regime||'',
-    creneaux:s.creneaux.filter(c=>c.animateurId===a.id&&c.eleves.includes(el.id)).map(c=>slotNom(c)+' · '+creneauShortLabel(c))}));
+    creneaux:s.creneaux.filter(c=>slotAnimIds(c).includes(a.id)&&c.eleves.includes(el.id)).map(c=>slotNom(c)+' · '+creneauShortLabel(c))}));
   const evaluations={}; DB.suivis.filter(x=>x.sessionId===s.id&&x.animateurId===a.id&&x.periodeId===p.id).forEach(x=>{ evaluations[x.eleveId]={assiduite:x.assiduite||'', investissement:x.investissement||'', autonomie:x.autonomie||'', materiel:x.materiel||'', commentaire:x.commentaire||''}; });
   const data={meta:{sessionId:s.id, sessionNom:s.nom, periodeId:p.id, periodeNom:p.nom, animateurId:a.id, animateurNom:a.nom, etab:DB.config.nom||'', genere:nowIso()}, criteres:SUIVI_CRITERES, niveaux:SUIVI_NIVEAUX, eleves, evaluations};
   download('suivi-'+slugify(a.nom)+'-'+slugify(s.nom)+'-'+slugify(p.nom)+'.html', teacherAppHtml(data), 'text/html');
@@ -1794,7 +1929,7 @@ function slotListPage(s, c, opts){
   const nbCols=opts.dates||0;
   return h('div',{class:'pdoc'}, printHeader(),
     h('h1',null, slotNom(c)),
-    h('div',null, c.jour+' '+horaireTxt(c)+(c.semaine&&c.semaine!=='AB'?' (semaine '+c.semaine+')':'')+' · Salle : '+(c.salle||'—')+' · '+(anim?persoNom(anim):'Animateur non attribué')+' · '+els.length+' élève'+(els.length>1?'s':'')),
+    h('div',null, c.jour+' '+horaireTxt(c)+(c.semaine&&c.semaine!=='AB'?' (semaine '+c.semaine+')':'')+' · Salle : '+(c.salle||'—')+' · '+(slotAnimNoms(c)||'Animateur non attribué')+' · '+els.length+' élève'+(els.length>1?'s':'')),
     h('div',{class:'note'}, s.nom+' · liste du '+new Date().toLocaleDateString('fr-FR')),
     h('table',null, h('thead',null, h('tr',null, h('th',{style:'width:28px'},'#'), h('th',null,'Élève'), h('th',null,'Classe'), h('th',null,'Régime'), nbCols?Array.from({length:nbCols},()=>h('th',{style:'width:44px'},'')):h('th',{style:'width:70px'},'Présent'))),
       h('tbody',null, els.map((e,i)=>{ const nw=isNewInSlot(s,c,e.id); return h('tr',{class:nw?'new':''}, h('td',null,i+1), h('td',null, eleveNomFormel(e)+(nw?' (nouveau)':'')), h('td',null,e.classe||''), h('td',null, REGIMES[e.regime]||'—'), nbCols?Array.from({length:nbCols},()=>h('td',null,'')):h('td',null,'')); }))),
@@ -1820,49 +1955,55 @@ function journalLine(j){
 function diffMods(main, s){
   const last=lastDiffusion(s.id); const js=journalSince(s.id).slice().reverse();
   const inc=UI.diffInc=(UI.diffInc&&UI.diffInc.sid===s.id&&UI.diffInc.n===js.length)?UI.diffInc:{sid:s.id, n:js.length, off:new Set()};
-  const card=h('div',{class:'card', style:'display:flex;flex-direction:column;gap:12px'},
-    h('div',{class:'bar'}, h('h2',null, js.length+' modification'+(js.length>1?'s':'')+' depuis la dernière diffusion'), h('span',{class:'muted small'}, last?'dernière diffusion : '+fmtDateTime(last):'aucune diffusion enregistrée')));
-  if(!js.length) card.appendChild(h('div',{class:'empty'}, 'Rien de nouveau depuis la dernière diffusion.'));
-  else {
-    card.appendChild(h('div',{class:'scrollx'}, h('table',{class:'t'}, h('thead',null,h('tr',null,h('th',null,''),h('th',null,'Date'),h('th',null,'Changement'),h('th',null,'Concerne'),h('th',null,'Détail'))),
-      h('tbody',null, js.map(j=>{ const l=journalLine(j); const chk=h('input',{type:'checkbox', checked:!inc.off.has(j.id), 'aria-label':'Inclure'}); chk.addEventListener('change', ()=>{ chk.checked?inc.off.delete(j.id):inc.off.add(j.id); });
-        return h('tr',null, h('td',{style:'width:28px'},chk), h('td',{class:'muted', style:'white-space:nowrap'}, l.date), h('td',null, h('span',{class:'tag '+j.type}, l.type)), h('td',null, h('b',null,l.who)), h('td',null, l.detail)); })))));
-    const chosen=()=>js.filter(j=>!inc.off.has(j.id));
-    card.appendChild(h('div',{class:'bar'},
-      h('button',{class:'btn pri', onclick:()=>printModifs(s, chosen())}, 'Imprimer la liste à diffuser'),
-      h('button',{class:'btn', onclick:()=>printSlotLists(s, s.creneaux.filter(c=>chosen().some(j=>j.creneauId===c.id||j.versId===c.id)))}, 'Imprimer les listes des créneaux concernés'),
-      h('button',{class:'btn', onclick:()=>{ const txt=modifsText(s, chosen()); navigator.clipboard.writeText(txt).then(()=>toast('Texte copié : collez-le dans un message'), ()=>openModal('Texte à copier', h('textarea',{rows:'14'}, txt))); }}, 'Copier pour un message'),
+  const chosen=()=>js.filter(j=>!inc.off.has(j.id));
+  const preview=h('div',{class:'dprev'});
+  const redraw=()=>{ preview.innerHTML=''; preview.appendChild(diffusionDoc(s, chosen(), true)); };
+  main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:12px'},
+    h('div',{class:'bar'}, h('h2',null,'Liste à diffuser'), h('span',{class:'muted small'}, last?'changements depuis le '+fmtDateTime(last):'aucune diffusion enregistrée : toute la session'),
       h('span',{class:'spacer'}),
-      h('button',{class:'btn', onclick:async()=>{ if(!await ask('Marquer comme diffusé', 'Les surlignages seront remis à zéro. Le journal reste consultable ci-dessous.', 'Marquer comme diffusé')) return; snapshot('diffusion'); markDiffused(s.id); render(); toast('Diffusion enregistrée', true); }}, 'Marquer comme diffusé')));
-  }
-  main.appendChild(card);
+      h('button',{class:'btn pri', disabled:!js.length, onclick:()=>doPrint([diffusionDoc(s, chosen(), false)])}, 'Imprimer'),
+      h('button',{class:'btn', disabled:!js.length, onclick:()=>{ const txt=diffusionText(s, chosen()); navigator.clipboard.writeText(txt).then(()=>toast('Texte copié : collez-le dans un message'), ()=>openModal('Texte à copier', h('textarea',{rows:'16'}, txt))); }}, 'Copier pour un message'),
+      h('button',{class:'btn', disabled:!js.length, onclick:()=>printSlotLists(s, s.creneaux.filter(c=>chosen().some(j=>j.creneauId===c.id||j.versId===c.id)))}, 'Listes des créneaux concernés'),
+      h('button',{class:'btn', disabled:!js.length, onclick:async()=>{ if(!await ask('Marquer comme diffusé', 'Les surlignages repartent de zéro. Le journal reste consultable plus bas.', 'Marquer comme diffusé')) return; snapshot('diffusion'); markDiffused(s.id); render(); toast('Diffusion enregistrée', true); }}, 'Marquer comme diffusé')),
+    preview));
+  redraw();
+  if(js.length) main.appendChild(h('details',{class:'card'}, h('summary',{style:'cursor:pointer;font-weight:700'}, 'Journal détaillé ('+js.length+') : décochez une ligne pour l’exclure de la liste'),
+    h('div',{class:'scrollx', style:'margin-top:8px'}, h('table',{class:'t'}, h('thead',null,h('tr',null,h('th',null,''),h('th',null,'Date'),h('th',null,'Changement'),h('th',null,'Concerne'),h('th',null,'Détail'))),
+      h('tbody',null, js.map(j=>{ const l=journalLine(j); const chk=h('input',{type:'checkbox', checked:!inc.off.has(j.id), 'aria-label':'Inclure'}); chk.addEventListener('change', ()=>{ chk.checked?inc.off.delete(j.id):inc.off.add(j.id); redraw(); });
+        return h('tr',null, h('td',{style:'width:28px'},chk), h('td',{class:'muted', style:'white-space:nowrap'}, l.date), h('td',null, h('span',{class:'tag '+j.type}, l.type)), h('td',null, h('b',null,l.who)), h('td',null, l.detail)); }))))));
   const older=DB.coordo.journal.filter(j=>j.sessionId===s.id && last && j.date<=last).slice(-200).reverse();
   if(older.length) main.appendChild(h('details',{class:'card'}, h('summary',{style:'cursor:pointer;font-weight:700'}, 'Historique déjà diffusé ('+older.length+')'),
     h('table',{class:'t', style:'margin-top:8px'}, h('tbody',null, older.map(j=>{ const l=journalLine(j); return h('tr',null, h('td',{class:'muted'},l.date), h('td',null,h('span',{class:'tag '+j.type},l.type)), h('td',null,l.who), h('td',null,l.detail)); })))));
 }
-function modifsText(s, js){
-  const lines=['Devoirs faits · '+s.nom+' · modifications du '+new Date().toLocaleDateString('fr-FR'),''];
-  js.slice().reverse().forEach(j=>{ const l=journalLine(j); lines.push('- '+l.type+' : '+l.who+(l.detail?' · '+l.detail:'')); });
-  return lines.join('\n');
-}
-function printModifs(s, js){
-  if(!js.length){ toast('Aucune modification sélectionnée'); return; }
-  const bySlot=new Map(); js.forEach(j=>{ [j.creneauId, j.versId].filter(Boolean).forEach(id=>{ if(!bySlot.has(id)) bySlot.set(id,[]); bySlot.get(id).push(j); }); });
-  const page=h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Modifications Devoirs faits'), h('div',{class:'note'}, s.nom+' · du '+(lastDiffusion(s.id)?fmtDateTime(lastDiffusion(s.id)):'début de session')+' au '+fmtDateTime(nowIso())),
-    h('table',null, h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Changement'),h('th',null,'Concerne'),h('th',null,'Détail'))),
-      h('tbody',null, js.slice().reverse().map(j=>{ const l=journalLine(j); return h('tr',null, h('td',null,l.date), h('td',null,l.type), h('td',null,l.who), h('td',null,l.detail)); }))),
-    h('h2',null,'Créneaux concernés'),
-    h('table',null, h('thead',null,h('tr',null,h('th',null,'Créneau'),h('th',null,'Quand'),h('th',null,'Salle'),h('th',null,'Animateur'),h('th',null,'Effectif'))),
-      h('tbody',null, sortSlots([...bySlot.keys()].map(id=>{ const f=findSlot(id); return f&&f.s.id===s.id?f.c:null; }).filter(Boolean)).map(c=>h('tr',null, h('td',null,slotNom(c)), h('td',null,c.jour+' '+horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,persoNom(persoById(c.animateurId))||'—'), h('td',null,c.eleves.length+'/'+c.capacite))))),
-    sigBlock());
-  doPrint([page]);
+/** Document à diffuser : nouveaux créneaux, créneaux modifiés, arrivées et départs, suppressions. */
+function diffusionDoc(s, js, ecran){
+  const d=buildDiffusion(s, js); const last=lastDiffusion(s.id);
+  const page=h('div',{class:'pdoc'+(ecran?' ecran':'')});
+  if(!ecran) page.appendChild(printHeader());
+  page.append(h('h1',null,'Devoirs faits : changements'), h('div',{class:'note'}, s.nom+' · '+(last?'depuis le '+fmtDateTime(last):'toute la session')+' · au '+new Date().toLocaleDateString('fr-FR')));
+  if(d.vide){ page.appendChild(h('p',null,'Aucun changement.')); return page; }
+  const nb=n=>n+' élève'+(n>1?'s':'');
+  if(d.nouveaux.length){ page.appendChild(h('h2',null,'Nouveaux créneaux'));
+    d.nouveaux.forEach(c=>{ const els=sortEleves(c.eleves.map(eleveById).filter(Boolean));
+      page.appendChild(h('div',{class:'dblk'}, h('div',null, h('b',null,slotNom(c)), ' · '+slotFicheTxt(c)),
+        h('div',{class:'dsub'}, els.length ? nb(els.length)+' : '+els.map(eleveCourt).join(', ') : 'Pas encore d’élève.'))); }); }
+  if(d.modifies.length){ page.appendChild(h('h2',null,'Créneaux modifiés'));
+    page.appendChild(h('table',null, h('tbody',null, d.modifies.map(x=>h('tr',null, h('td',{style:'width:34%'}, h('b',null,slotNom(x.c)), h('br'), h('span',{class:'note'}, quandTxt(x.c))),
+      h('td',null, [...x.changes.map(ch=>h('div',null, changeTxt(ch))), ...x.textes.map(tx=>h('div',null,tx))])))))); }
+  if(d.composition.length){ page.appendChild(h('h2',null,'Arrivées et départs d’élèves'));
+    d.composition.forEach(x=>{ page.appendChild(h('div',{class:'dblk'}, h('div',null, h('b',null,slotNom(x.c)), ' · '+slotFicheTxt(x.c)+' · '+nb(x.c.eleves.length)),
+      x.plus.length?h('div',{class:'dsub'}, h('span',{class:'dplus'},'Arrivent : '), x.plus.map(p=>eleveCourt(p.e)+(p.de?' (de '+slotNom(p.de)+')':'')).join(', ')):null,
+      x.moins.length?h('div',{class:'dsub'}, h('span',{class:'dmoins'},'Partent : '), x.moins.map(m=>eleveCourt(m.e)+(m.vers?' (vers '+slotNom(m.vers)+')':'')).join(', ')):null)); }); }
+  if(d.supprimes.length){ page.appendChild(h('h2',null,'Créneaux supprimés')); page.appendChild(h('ul',null, d.supprimes.map(x=>h('li',null,x)))); }
+  if(!ecran){ const sg=sigBlock(); if(sg) page.appendChild(sg); }
+  return page;
 }
 function diffCreneaux(main, s){
   const sel=UI.diffSlots=UI.diffSlots||new Set(); const slots=sortSlots(s.creneaux);
   const cols=h('select',{'aria-label':'Colonnes'}, [['0','Colonne « Présent »'],['6','6 colonnes de dates (émargement)'],['10','10 colonnes de dates']].map(([v,l])=>h('option',{value:v, selected:String(UI.diffCols||0)===v},l)));
   cols.addEventListener('change', ()=>{ UI.diffCols=parseInt(cols.value,10); });
   const tb=h('tbody', null, slots.map(c=>{ const chk=h('input',{type:'checkbox', checked:sel.has(c.id), 'aria-label':'Choisir'}); chk.addEventListener('change', ()=>{ chk.checked?sel.add(c.id):sel.delete(c.id); });
-    const n=slotModCount(s.id,c.id); return h('tr',{class:n?'new':''}, h('td',{style:'width:28px'},chk), h('td',null,h('b',null,slotNom(c))), h('td',null,c.jour+' '+horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,persoNom(persoById(c.animateurId))||'—'), h('td',null,c.eleves.length+'/'+c.capacite), h('td',null, n?h('span',{class:'badge new'}, n+' modif'+(n>1?'s':'')):null),
+    const n=slotModCount(s.id,c.id); return h('tr',{class:n?'new':''}, h('td',{style:'width:28px'},chk), h('td',null,h('b',null,slotNom(c))), h('td',null,c.jour+' '+horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,slotAnimNoms(c,true)||'—'), h('td',null,c.eleves.length+'/'+c.capacite), h('td',null, n?h('span',{class:'badge new'}, n+' modif'+(n>1?'s':'')):null),
       h('td',null, h('button',{class:'btn sm', onclick:()=>printSlotLists(s,[c],{dates:UI.diffCols||0})}, 'Imprimer'))); }));
   main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'},
     h('div',{class:'bar'}, h('h2',null,'Une page par créneau, à donner au professeur'), h('span',{class:'spacer'}), cols),
@@ -1911,9 +2052,9 @@ function diffDocs(main, s){
     h('div',{style:'margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px'}, h('div',null,'Nom et prénom de l’élève : ……………………………'), h('div',null,'Classe : ……………'), h('div',null,'Signature des responsables légaux :')));
   const recapListe=()=>h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Planning Devoirs faits · '+lab.value),
     h('table',null, h('thead',null,h('tr',null,h('th',null,'Créneau'),h('th',null,'Jour'),h('th',null,'Horaire'),h('th',null,'Salle'),h('th',null,'Animateur'),h('th',null,'Semaine'),h('th',null,'Effectif'))),
-      h('tbody',null, sortSlots(s.creneaux).map(c=>h('tr',null, h('td',null,slotNom(c)), h('td',null,c.jour), h('td',null,horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,persoNom(persoById(c.animateurId))||'—'), h('td',null,semaineTxt(c.semaine)), h('td',null,c.eleves.length+'/'+c.capacite))))), sigBlock());
+      h('tbody',null, sortSlots(s.creneaux).map(c=>h('tr',null, h('td',null,slotNom(c)), h('td',null,c.jour), h('td',null,horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,slotAnimNoms(c,true)||'—'), h('td',null,semaineTxt(c.semaine)), h('td',null,c.eleves.length+'/'+c.capacite))))), sigBlock());
   const recapVisuel=()=>docPage('Planning Devoirs faits', lab.value, null, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr);
-    const lbl=c=>slotNom(c)+(c.salle?' · '+c.salle:'')+' · '+(persoNom(persoById(c.animateurId))||'?');
+    const lbl=c=>slotNom(c)+(c.salle?' · '+c.salle:'')+' · '+(slotAnimNoms(c,true)||'?');
     if(cov.state==='none') return h('div',{class:'na'}); if(cov.state==='full') return h('div',null, cov.m.map(c=>h('div',null,lbl(c))));
     return h('div',{class:'split'}, h('div',null,'A : ', cov.A.map(lbl).join(' / ')||'—'), h('div',null,'B : ', cov.B.map(lbl).join(' / ')||'—')); }));
   const two=page=>{ if(!D.deuxParPage) return [page]; const w=h('div',{class:'pdoc'}); const a=page.cloneNode(true), b=page.cloneNode(true); [a,b].forEach(x=>{ x.className=''; x.style.cssText='height:136mm;overflow:hidden;transform:scale(.7);transform-origin:top left;width:142%'; }); w.append(a, h('hr',{style:'border:0;border-top:1px dashed #000;margin:4mm 0'}), b); return [w]; };
@@ -2026,7 +2167,7 @@ function openHorairesModal(horaires, titre){
     saveDB(); closeModal(); render(); toast('Horaires appliqués'+(n?', '+n+' créneau(x) recalé(s)':''), true); }}, 'Appliquer')]});
 }
 
-loadDB(); render(); initDragAndDropFiles(); majInit();
+applyZoom(getZoom()); loadDB(); render(); initDragAndDropFiles(); majInit();
 </script>
 </body>
 </html>
