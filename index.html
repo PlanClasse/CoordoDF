@@ -12,8 +12,8 @@
   Licence : GNU General Public License v3.0 ou ultérieure.
   Lecture Excel : SheetJS Community Edition 0.18.5 (Apache-2.0).
 -->
-<style>:root{--bg:#F4F5F7;--sur:#FFFFFF;--sur2:#FAFBFC;--brd:#DDE1E7;--brd2:#C9CFD8;--tx:#17202C;--tx2:#4A5565;--tx3:#5B6575;
-  --acc:#1F4FB8;--acc2:#163C8C;--accbg:#E8EEFB;--accbrd:#A9BEEA;--mod:#C2410C;--modtx:#9A3412;--modbg:#FFF1E6;--modbg2:#FFF8F2;--modbrd:#F0B488;
+<style>:root{--bg:#F6F4EF;--sur:#FFFFFF;--sur2:#FAF9F6;--brd:#E6E1D6;--brd2:#C9CFD8;--tx:#17202C;--tx2:#4A5565;--tx3:#5B6575;
+  --acc:#2B4CC4;--acc2:#1E3A9A;--accbg:#EAEEFC;--accbrd:#A9BEEA;--mod:#C2410C;--modtx:#9A3412;--modbg:#FFF1E6;--modbg2:#FFF8F2;--modbrd:#F0B488;
   --ok:#2F7D5B;--okbg:#E3F1EA;--oktx:#1E6A48;--red:#B91C1C;--redbg:#FDECEC;--r:8px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
@@ -24,7 +24,7 @@ h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0
 .muted{color:var(--tx2)}.small{font-size:12px}
 #app{display:flex;flex-direction:column;min-height:100vh}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:10px 20px;background:var(--sur);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:20}
-.brand{font-weight:700;font-size:18px;letter-spacing:-.2px}.brand span{color:var(--acc)}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.3px;display:flex;align-items:center}.brand::before{margin-right:8px;content:'DF';width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0}.brand span{color:var(--acc)}
 .brand small{font-weight:500;font-size:11px;color:var(--tx3);margin-left:6px}
 .search{flex:1 1 240px;max-width:420px;position:relative}
 .search input[type=search]{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--brd2);border-radius:var(--r);background:var(--sur2)}
@@ -47,7 +47,7 @@ nav.side .foot{margin-top:auto;font-size:11px;color:var(--tx3);padding:10px 12px
 main.view{flex:999 1 560px;min-width:0;padding:18px 20px 40px;display:flex;flex-direction:column;gap:14px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .spacer{flex:1}
-.card{background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:16px}
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(27,31,42,.04)}
 .card>h2,.card>h3{margin-bottom:10px}
 .btn{padding:8px 14px;border-radius:var(--r);border:1px solid var(--brd2);background:var(--sur);font-weight:600;color:var(--tx);white-space:nowrap}
 .btn:hover{border-color:#9AA3B0}
@@ -86,17 +86,48 @@ table.t tr.off td{color:#9AA3B0}
 .week{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:10px;min-width:820px}
 .daycol{display:flex;flex-direction:column;gap:8px;min-height:120px;border-radius:10px;padding:2px}
 .daycol h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2);padding:2px 4px;display:flex;justify-content:space-between}
-.slot{display:flex;flex-direction:column;gap:5px;padding:10px 11px;border-radius:9px;background:var(--sur);border:1px solid var(--brd);text-align:left;width:100%;position:relative}
-.slot:hover{border-color:#9AA3B0;box-shadow:0 2px 8px rgba(23,32,44,.06)}
-.slot.mod{background:var(--modbg2);border-color:var(--modbrd);box-shadow:inset 3px 0 0 var(--mod)}
-.slot.att{border-style:dashed;opacity:.85}
+.slot{display:flex;flex-direction:column;gap:4px;padding:9px 11px 10px;border-radius:12px;background:var(--sur);border:1px solid var(--brd);border-top:5px solid var(--niv,#8A94A6);text-align:left;width:100%;position:relative;overflow:hidden;transition:box-shadow .12s,transform .12s}
+.slot:hover{box-shadow:0 6px 16px rgba(27,31,42,.10);transform:translateY(-1px)}
+.slot.ing{border-top:1px solid var(--brd);border-left:5px solid var(--niv,#8A94A6);padding:6px 8px;gap:2px;z-index:2}
+.slot.mod{background:var(--modbg2);box-shadow:0 0 0 2px var(--modbrd)}
+.slot.att{border-style:dashed;opacity:.8}
 .slot.drop{outline:2px dashed var(--acc);outline-offset:2px;background:var(--accbg)}
-.slot .t1{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--tx2);font-weight:600}
-.slot .nm{font-weight:700;font-size:14px;line-height:1.3;color:var(--tx)}
-.slot .sub{font-size:12px;color:var(--tx2)}
-.fill{height:6px;border-radius:3px;background:#E6E9EE;overflow:hidden}.fill>div{height:6px}
-.slot .t2{display:flex;justify-content:space-between;font-size:12px}
+.slot .t1{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--tx2);font-weight:600;white-space:nowrap}
+.slot .nm{font-weight:700;font-size:14px;line-height:1.25;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
+.slot.ing .nm{white-space:nowrap}
+.slot .t2{white-space:nowrap}
+.slot.narrow .t2 .fill,.slot.narrow .t1>span+span{display:none}.slot.narrow .t2{justify-content:space-between}
+.slot .sub{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .t2{display:flex;align-items:center;gap:6px;font-size:12px}
+.slot .t2 .fill{flex:1;height:6px;border-radius:3px;background:#ECE8DF;overflow:hidden;display:block}.slot .t2 .fill>span{display:block;height:6px}
 .slot .t2 b{color:#2E3846}.slot .t2 .m{color:var(--modtx);font-weight:700}
+.nchip{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.legend{gap:6px}
+.pill{padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px}.pill.dark{background:var(--tx);color:#fff}
+.daycol h4.today{color:var(--acc)}
+/* grille horaire */
+.tgrid{display:grid;grid-template-columns:60px repeat(5,minmax(160px,1fr));min-width:860px}
+.thead{padding:6px 8px 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2);display:flex;justify-content:space-between}
+.thead.today{color:var(--acc)}
+.taxis{position:relative}
+.tlab{position:absolute;right:8px;font-size:11px;color:var(--tx2);white-space:nowrap}.tlab b{color:var(--tx)}
+.tcol{position:relative;border-left:1px solid #EEEAE2}
+.tcol.today{background:#F6F8FF}
+.tcell{position:absolute;left:0;right:0;border-top:1px dashed #E4DFD4;cursor:copy}
+.tcell:hover{background:rgba(43,76,196,.05)}
+/* accueil */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:14px 16px}
+.kpi:hover{box-shadow:0 6px 16px rgba(27,31,42,.08)}
+.kpi .kl{font-size:13px;color:var(--tx2);font-weight:600}
+.kpi .kv{display:flex;align-items:baseline;gap:8px;color:var(--tx2)}.kpi .kv b{font-size:30px;color:var(--tx);letter-spacing:-.5px}
+.kpi .kb{height:8px;border-radius:4px;background:#F0ECE4;overflow:hidden;display:block}.kpi .kb>span{display:block;height:8px}
+.todo{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--brd);background:var(--sur2)}
+.todo.warn{background:#FFF6EC;border-color:#F5D2B0}.todo.alert{background:var(--redbg);border-color:#F3C1C1}.todo.info{background:#F3F6FE;border-color:#D7E0FA}
+.todo .linkbtn{align-self:flex-start;margin-top:2px}
+.todaycard{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--brd);border-left:5px solid var(--acc);border-radius:12px;background:var(--sur)}
+.todaycard:hover{box-shadow:0 4px 12px rgba(27,31,42,.08)}
+@media (max-width:900px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .addslot{padding:8px;border:1px dashed #B8C0CC;border-radius:var(--r);background:transparent;color:var(--tx2);font-size:13px}
 .addslot:hover{background:var(--sur);color:var(--acc);border-color:var(--acc)}
 .pool{flex:1 1 260px;max-width:320px;display:flex;flex-direction:column;gap:10px;align-self:flex-start;position:sticky;top:70px}
@@ -192,7 +223,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.1.0';
+const APP_VERSION = 'v1.2.0';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -702,13 +733,14 @@ function readFileAsBuffer(file){ return new Promise((ok,ko)=>{ const r=new FileR
 function filePicker(accept, multiple, cb){ const i=h('input',{type:'file', accept, multiple:!!multiple, style:'display:none', onchange:()=>{ cb([...i.files]); i.remove(); }}); document.body.appendChild(i); i.click(); }
 
 /* ── État de navigation ──────────────────────────────────────────── */
-const UI = { view:'planning', sessionId:null, week:'all', niveau:'', highlight:true, openSlot:null };
+const UI = { view:'accueil', sessionId:null, week:'all', niveau:'', highlight:true, openSlot:null };
 function activeSession(){
   let s=sessionById(UI.sessionId);
   if(!s && DB.sessions.length){ s=DB.sessions.slice().sort((a,b)=>String(b.dateDebut||'').localeCompare(String(a.dateDebut||'')))[0]; UI.sessionId=s.id; }
   return s||null;
 }
 const VIEWS = [
+  {k:'accueil', label:'Accueil'},
   {k:'planning', label:'Planning'},
   {k:'eleves', label:'Élèves'},
   {k:'equipe', label:'Équipe'},
@@ -743,7 +775,7 @@ function render(){
     h('div',{class:'foot'}, 'Les données restent dans ce navigateur. Pensez à sauvegarder le .json.', h('br'), 'D’après Gest’Devoirs faits (Perdir Lab) · GPL-3.0'));
   const main=h('main',{class:'view', id:'main'});
   app.append(header, h('div',{class:'layout'}, nav, main));
-  const fn={planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
+  const fn={accueil:viewAccueil, planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
   fn(main);
   if(UI.openSlot){ const f=findSlot(UI.openSlot); if(f) renderSlotDrawer(f.s, f.c); else UI.openSlot=null; }
 }
@@ -885,6 +917,79 @@ function aProposCard(){
     h('div',{class:'small muted'}, 'Dérivé de Gest’Devoirs faits (Perdir Lab, A. Litaiem) · licence GNU GPL v3 ou ultérieure · lecture Excel : SheetJS CE 0.18.5.'));
 }
 
+/* ═══ Accueil : chiffres clés et « À faire maintenant » ═════════════ */
+const NIV_COL = {'6e':{c:'#14A38B', bg:'#DDF3EE', tx:'#0F6B5A'}, '5e':{c:'#7C4DDB', bg:'#EDE6FB', tx:'#5B33A8'},
+  '4e':{c:'#E07A1F', bg:'#FFE9D6', tx:'#8F420A'}, '3e':{c:'#3A67E0', bg:'#E1EAFD', tx:'#2448A8'}, mix:{c:'#8A94A6', bg:'#ECEEF2', tx:'#3E4757'}};
+/** Niveau dominant d'un créneau : majorité des inscrits (60 % au moins), sinon niveau écrit dans le nom, sinon « mix ». */
+function slotNiveau(c){
+  const n={}; c.eleves.forEach(id=>{ const e=eleveById(id); if(e&&NIV_COL[e.niveau]) n[e.niveau]=(n[e.niveau]||0)+1; });
+  const tot=Object.values(n).reduce((a,b)=>a+b,0);
+  const best=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];
+  if(best && best[1]/tot>=0.6) return best[0];
+  const m=String(c.nom||'').match(/\b([3-6])e\b/); if(m && !best) return m[1]+'e';
+  return tot ? 'mix' : (m ? m[1]+'e' : 'mix');
+}
+function niveauChip(k, label){ const v=NIV_COL[k]||NIV_COL.mix; return h('span',{class:'nchip', style:'background:'+v.bg+';color:'+v.tx}, label||(k==='mix'?'Mixte':k)); }
+const J_PLUR = {inscription:'inscriptions', retrait:'retraits', transfert:'transferts', creneau:'créneaux modifiés', 'nouveau-creneau':'nouveaux créneaux', 'suppression-creneau':'créneaux supprimés'};
+const JOUR_DU = () => JOURS[(new Date().getDay()+6)%7] || null; // null le week-end
+
+function viewAccueil(main){
+  const s=activeSession();
+  if(!s){ main.append(h('h1',null,'Accueil'), welcomeCard()); return; }
+  const wt=weekTypeOf(todayIso());
+  const actifs=DB.eleves.filter(e=>e.actif!==false);
+  const inscrits=new Set(s.creneaux.flatMap(c=>c.eleves));
+  const ouverts=s.creneaux.filter(c=>(c.statut||'actif')!=='attente');
+  const libres=ouverts.reduce((a,c)=>a+Math.max(0,c.capacite-c.eleves.length),0);
+  const aPlacer=DB.demandes.filter(d=>d.sessionId===s.id && !inscrits.has(d.eleveId) && eleveById(d.eleveId));
+  const insEl=[...inscrits].map(eleveById).filter(Boolean); const nDP=insEl.filter(e=>e.regime==='DP').length;
+  const pct=(a,b)=>b?Math.round(100*a/b):0;
+  const kpi=(label, value, sub, w, col, go_)=>h('button',{class:'kpi', onclick:go_}, h('span',{class:'kl'},label), h('span',{class:'kv'}, h('b',null,value), h('span',null,sub)), h('span',{class:'kb'}, h('span',{style:'width:'+Math.min(100,w)+'%;background:'+col})));
+  main.appendChild(h('div',{class:'bar'},
+    h('div',null, h('div',{class:'muted small'}, new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})+(wt?' · semaine '+wt:'')), h('h1',null, s.nom)),
+    h('span',{class:'spacer'}), h('button',{class:'btn', onclick:()=>go('planning')}, 'Ouvrir le planning'), h('button',{class:'btn pri', onclick:()=>openNewSlotModal(s, JOUR_DU()||'Lundi')}, '+ Nouveau créneau')));
+  main.appendChild(h('div',{class:'kpis'},
+    kpi('Élèves inscrits', inscrits.size, 'sur '+actifs.length, pct(inscrits.size,actifs.length), 'var(--acc)', ()=>{ UI.elSt=null; go('eleves'); }),
+    kpi('Places libres', libres, 'dans '+ouverts.length+' créneau'+(ouverts.length>1?'x':'')+' ouverts', pct(libres, ouverts.reduce((a,c)=>a+c.capacite,0)), NIV_COL['6e'].c, ()=>go('planning')),
+    kpi('Élèves à placer', aPlacer.length, aPlacer.length>1?'vœux en attente':'vœu en attente', pct(aPlacer.length, DB.demandes.filter(d=>d.sessionId===s.id).length), NIV_COL['4e'].c, ()=>{ UI.voeuxTab='voeux'; go('voeux'); }),
+    kpi('Demi-pensionnaires', pct(nDP,insEl.length)+' %', 'des inscrits', pct(nDP,insEl.length), NIV_COL['5e'].c, ()=>{ UI.elSt={q:'', niveau:'', classe:'', regime:'DP', inactifs:false, sansCreneau:false, sel:new Set()}; go('eleves'); })));
+
+  // À faire maintenant
+  const todo=[];
+  const mods=journalSince(s.id);
+  if(mods.length){ const by={}; mods.forEach(j=>by[j.type]=(by[j.type]||0)+1);
+    todo.push({lvl:'warn', t:mods.length+' changement'+(mods.length>1?'s':'')+' à diffuser', x:Object.entries(by).map(([k,v])=>v+' '+(v>1?(J_PLUR[k]||k):(J_TYPES[k]||k).toLowerCase())).join(', ')+(lastDiffusion(s.id)?' depuis le '+fmtDateTime(lastDiffusion(s.id)):'')+'.', cta:'Préparer la liste', act:()=>{ UI.diffTab='mods'; go('diffusion'); }}); }
+  s.creneaux.filter(c=>c.eleves.length>c.capacite).forEach(c=>todo.push({lvl:'alert', t:'« '+slotNom(c)+' » dépasse sa capacité', x:c.eleves.length+' élèves pour '+c.capacite+' places, '+c.jour.toLowerCase()+' '+horaireTxt(c)+'.', cta:'Ouvrir le créneau', act:()=>{ UI.openSlot=c.id; go('planning'); }}));
+  if(aPlacer.length){ const dp=aPlacer.filter(d=>(eleveById(d.eleveId)||{}).regime==='DP').length;
+    todo.push({lvl:'info', t:aPlacer.length+' élève'+(aPlacer.length>1?'s':'')+' à placer', x:(dp?dp+' demi-pensionnaire'+(dp>1?'s':'')+'. ':'')+'Glissez-les sur un créneau depuis le planning.', cta:'Affecter', act:()=>{ UI.voeuxTab='prop'; go('voeux'); }}); }
+  const sansSalle=s.creneaux.filter(c=>!c.salle), sansAnim=s.creneaux.filter(c=>!c.animateurId);
+  if(sansSalle.length) todo.push({lvl:'info', t:sansSalle.length+' créneau'+(sansSalle.length>1?'x':'')+' sans salle', x:sansSalle.slice(0,4).map(slotNom).join(', ')+(sansSalle.length>4?'…':''), cta:'Compléter', act:()=>{ UI.openSlot=sansSalle[0].id; go('planning'); }});
+  if(sansAnim.length) todo.push({lvl:'warn', t:sansAnim.length+' créneau'+(sansAnim.length>1?'x':'')+' sans animateur', x:sansAnim.slice(0,4).map(slotNom).join(', ')+(sansAnim.length>4?'…':''), cta:'Attribuer', act:()=>{ UI.openSlot=sansAnim[0].id; go('planning'); }});
+  const hors=planRecalage(DB.horaires).filter(r=>r.s.id===s.id);
+  if(hors.length) todo.push({lvl:'info', t:hors.length+' créneau'+(hors.length>1?'x':'')+' hors des horaires du collège', x:'Ils peuvent être recalés automatiquement sur M1–S4.', cta:'Recaler', act:()=>openHorairesModal(DB.horaires.map(x=>Object.assign({},x)), 'Recaler les créneaux sur la grille')});
+  const ps=DB.periodes.filter(p=>p.sessionId===s.id); const p=ps[ps.length-1];
+  if(p){ const recus=new Set(DB.suivis.filter(x=>x.sessionId===s.id&&x.periodeId===p.id).map(x=>x.animateurId));
+    const anims=[...getSessionAnimateurs(s).values()]; const manque=anims.filter(a=>!recus.has(a.id));
+    if((recus.size || p.date) && manque.length) todo.push({lvl:'info', t:manque.length+' retour'+(manque.length>1?'s':'')+' de suivi attendu'+(manque.length>1?'s':''), x:manque.slice(0,4).map(a=>a.nom).join(', ')+' · '+p.nom+'.', cta:'Voir le suivi', act:()=>{ UI.suiviSessionId=s.id; UI.suiviPeriodeId=p.id; go('suivi'); }}); }
+  const sansReg=insEl.filter(e=>!e.regime).length;
+  if(sansReg) todo.push({lvl:'info', t:sansReg+' élève'+(sansReg>1?'s':'')+' inscrit'+(sansReg>1?'s':'')+' sans régime', x:'Réimportez la base Pronote avec la colonne « Régime ».', cta:'Importer', act:()=>{ go('eleves'); openImportModal(); }});
+
+  const todoBox=h('section',{class:'card', style:'flex:1 1 360px;display:flex;flex-direction:column;gap:10px'}, h('h2',null,'À faire maintenant'));
+  if(!todo.length) todoBox.appendChild(h('div',{class:'empty'}, 'Tout est à jour.'));
+  todo.forEach(t=>todoBox.appendChild(h('div',{class:'todo '+t.lvl}, h('b',null,t.t), h('span',{class:'small'}, t.x), h('button',{class:'linkbtn', onclick:t.act}, t.cta+' →'))));
+
+  // Aujourd'hui
+  const jour=JOUR_DU();
+  const today=jour ? sortSlots(s.creneaux.filter(c=>c.jour===jour && (!wt || semainesSeCroisent(c.semaine, wt)))) : [];
+  const todayBox=h('section',{class:'card', style:'flex:1 1 320px;max-width:440px;display:flex;flex-direction:column;gap:10px'}, h('h2',null, jour?'Aujourd’hui · '+jour.toLowerCase():'Pas de créneau le week-end'));
+  if(jour && !today.length) todayBox.appendChild(h('div',{class:'muted'}, 'Aucun créneau aujourd’hui.'));
+  today.forEach(c=>{ const v=NIV_COL[slotNiveau(c)]; const hr=horaireOf(c.heureDebut,c.heureFin);
+    todayBox.appendChild(h('button',{class:'todaycard', style:'border-left-color:'+v.c, onclick:()=>{ UI.openSlot=c.id; go('planning'); }},
+      h('span',{class:'small muted'}, (hr&&hr.label?hr.label+' · ':'')+horaireTxt(c)+' · '+(c.salle||'salle ?')),
+      h('b',null, slotNom(c)), h('span',{class:'small muted'}, (persoNom(persoById(c.animateurId))||'animateur ?')+' · '+c.eleves.length+'/'+c.capacite+' élèves'))); });
+  main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start'}, todoBox, todayBox));
+}
+
 /* ═══ Planning de la session ════════════════════════════════════════ */
 function fillColor(n,c){ return n>c?'#B91C1C':n===c?'#C2410C':'#2F7D5B'; }
 function slotVisible(c){
@@ -895,38 +1000,79 @@ function slotVisible(c){
 function viewPlanning(main){
   const s=activeSession();
   if(!s){ main.append(h('h1',null,'Planning'), welcomeCard()); return; }
+  const mode=UI.planMode||'grille';
   const nIns=s.creneaux.reduce((a,c)=>a+c.eleves.length,0), nEl=new Set(s.creneaux.flatMap(c=>c.eleves)).size;
+  const wt=weekTypeOf(todayIso());
   main.appendChild(h('div',{class:'bar'},
     h('h1',{style:'margin-right:6px'},'Planning'),
+    wt?h('span',{class:'pill dark'}, 'Cette semaine : '+wt):null,
     h('div',{class:'seg', role:'group', 'aria-label':'Semaine'}, [['all','Toutes semaines'],['A','Sem. A'],['B','Sem. B']].map(([k,l])=>h('button',{class:UI.week===k?'on':'', onclick:()=>{ UI.week=k; render(); }}, l))),
+    h('div',{class:'seg', role:'group', 'aria-label':'Affichage'}, [['grille','Grille horaire'],['colonnes','Colonnes']].map(([k,l])=>h('button',{class:mode===k?'on':'', onclick:()=>{ UI.planMode=k; render(); }}, l))),
     h('select',{'aria-label':'Niveau', onchange:e=>{ UI.niveau=e.target.value; render(); }}, [['','Tous niveaux'],['6e','6e'],['5e','5e'],['4e','4e'],['3e','3e']].map(([v,l])=>h('option',{value:v, selected:UI.niveau===v}, l))),
-    h('label',{class:'chk'}, h('input',{type:'checkbox', checked:UI.highlight, onchange:e=>{ UI.highlight=e.target.checked; render(); }}), 'Surligner les modifications'),
+    h('label',{class:'chk'}, h('input',{type:'checkbox', checked:UI.highlight, onchange:e=>{ UI.highlight=e.target.checked; render(); }}), 'Surligner les changements'),
     h('span',{class:'spacer'}),
-    h('span',{class:'muted'}, s.creneaux.length+' créneau'+(s.creneaux.length>1?'x':'')+' · '+nIns+' inscription'+(nIns>1?'s':'')+' · '+nEl+' élève'+(nEl>1?'s':'')),
+    h('span',{class:'muted small'}, s.creneaux.length+' créneau'+(s.creneaux.length>1?'x':'')+' · '+nIns+' inscription'+(nIns>1?'s':'')+' · '+nEl+' élève'+(nEl>1?'s':'')),
     h('button',{class:'btn', onclick:()=>openSessionModal(s)}, 'Session…'),
-    h('button',{class:'btn pri', onclick:()=>openNewSlotModal(s,'Lundi')}, '+ Nouveau créneau')));
-
-  const week=h('div',{class:'week'});
+    h('button',{class:'btn pri', onclick:()=>openNewSlotModal(s, JOUR_DU()||'Lundi')}, '+ Nouveau créneau')));
+  main.appendChild(h('div',{class:'bar legend'}, ['6e','5e','4e','3e','mix'].map(k=>niveauChip(k, k==='mix'?'Mixte ou vide':k)), h('span',{class:'small muted'}, 'Couleur = niveau majoritaire des inscrits.'), mode==='grille'?h('span',{class:'small muted'}, 'Cliquez dans une case vide pour créer un créneau à cet horaire.'):null));
+  const planning = mode==='grille' ? timeGrid(s) : weekColumns(s);
+  main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start'},
+    h('div',{class:'scrollx card', style:'flex:999 1 640px;min-width:0;padding:10px'}, planning, s.creneaux.length?null:h('div',{class:'empty', style:'margin-top:12px'}, 'Aucun créneau : cliquez dans la grille ou sur « + Nouveau créneau ».')),
+    poolPanel(s)));
+}
+function weekColumns(s){
+  const week=h('div',{class:'week'}); const today=JOUR_DU();
   JOURS.forEach(jour=>{
     const list=sortSlots(s.creneaux.filter(c=>c.jour===jour && slotVisible(c)));
-    const col=h('div',{class:'daycol'}, h('h4',null, jour, h('span',null, list.length?String(list.length):'')));
+    const col=h('div',{class:'daycol'}, h('h4',{class:jour===today?'today':''}, jour, h('span',null, list.length?String(list.length):'')));
     list.forEach(c=>col.appendChild(slotCard(s,c)));
     col.appendChild(h('button',{class:'addslot', onclick:()=>openNewSlotModal(s,jour)}, '+ Créneau'));
     week.appendChild(col);
   });
-  main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start'},
-    h('div',{class:'scrollx', style:'flex:999 1 640px;min-width:0'}, s.creneaux.length ? week : h('div',null, week, h('div',{class:'empty', style:'margin-top:12px'}, 'Aucun créneau. Créez le premier avec « + Créneau » dans la colonne du jour.'))),
-    poolPanel(s)));
+  return week;
 }
-function slotCard(s,c){
+/** Grille horaire : créneaux placés selon l'heure, repères M1–S4, couloirs pour les créneaux simultanés. */
+function timeGrid(s){
+  const PX=1.8, today=JOUR_DU();
+  const vis=s.creneaux.filter(slotVisible);
+  const starts=vis.map(c=>toMin(c.heureDebut)).filter(isFinite), ends=vis.map(c=>toMin(c.heureFin)).filter(isFinite);
+  const hs=DB.horaires.map(x=>[toMin(x.debut),toMin(x.fin)]);
+  let t0=starts.length?Math.min(...starts):Math.min(...hs.map(x=>x[0]).filter(x=>x>=toMin('11:00')), toMin('12:00'));
+  let t1=ends.length?Math.max(...ends):Math.max(...hs.map(x=>x[1]));
+  t0=Math.floor((t0-10)/30)*30; t1=Math.ceil((t1+10)/30)*30; if(t1-t0<180) t1=t0+180;
+  const H=(t1-t0)*PX, y=m=>(m-t0)*PX;
+  const grid=h('div',{class:'tgrid'}, h('div'), JOURS.map(j=>h('div',{class:'thead'+(j===today?' today':'')}, j, h('span',null, String(vis.filter(c=>c.jour===j).length||'')))));
+  const axis=h('div',{class:'taxis', style:'height:'+H+'px'});
+  DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).forEach(x=>{ const m=toMin(x.debut); if(m<t0||m>t1) return;
+    axis.appendChild(h('div',{class:'tlab', style:'top:'+(y(m)-7)+'px'}, h('b',null,x.label||''), ' '+x.debut)); });
+  grid.appendChild(axis);
+  JOURS.forEach(jour=>{
+    const col=h('div',{class:'tcol'+(jour===today?' today':''), style:'height:'+H+'px'});
+    DB.horaires.forEach(x=>{ const a=toMin(x.debut), b=toMin(x.fin); if(b<t0||a>t1) return;
+      const cell=h('div',{class:'tcell', title:'Créer un créneau '+jour.toLowerCase()+' '+horaireLabel(x), style:'top:'+y(a)+'px;height:'+((b-a)*PX)+'px'});
+      cell.addEventListener('click', ()=>openNewSlotModal(s, jour, x.debut, x.fin)); col.appendChild(cell); });
+    // couloirs
+    const list=vis.filter(c=>c.jour===jour).sort((a,b)=>toMin(a.heureDebut)-toMin(b.heureDebut)||toMin(b.heureFin)-toMin(a.heureFin));
+    let cluster=[], cEnd=-1; const flush=()=>{ const lanes=[]; cluster.forEach(o=>{ let i=lanes.findIndex(e=>e<=toMin(o.c.heureDebut)); if(i<0){ i=lanes.length; lanes.push(0); } lanes[i]=toMin(o.c.heureFin); o.lane=i; }); cluster.forEach(o=>o.n=lanes.length); cluster=[]; };
+    const placed=list.map(c=>({c}));
+    placed.forEach(o=>{ const a=toMin(o.c.heureDebut); if(cluster.length && a>=cEnd){ flush(); cEnd=-1; } cluster.push(o); cEnd=Math.max(cEnd,toMin(o.c.heureFin)); }); flush();
+    placed.forEach(o=>{ const a=toMin(o.c.heureDebut), b=toMin(o.c.heureFin);
+      const card=slotCard(s,o.c,true); if(o.n>1) card.classList.add('narrow'); card.style.cssText+=';position:absolute;top:'+(y(a)+1)+'px;height:'+Math.max(30,(b-a)*PX-3)+'px;left:calc('+(o.lane*100/o.n)+'% + 3px);width:calc('+(100/o.n)+'% - 6px)';
+      col.appendChild(card); });
+    grid.appendChild(col);
+  });
+  return grid;
+}
+function slotCard(s,c,inGrid){
   const nMod=UI.highlight ? slotModCount(s.id,c.id) : 0;
   const anim=persoById(c.animateurId); const att=(c.statut||'actif')==='attente';
-  const card=h('button',{class:'slot'+(nMod?' mod':'')+(att?' att':''), onclick:()=>{ UI.openSlot=c.id; renderSlotDrawer(s,c); }, 'aria-label':'Ouvrir '+slotNom(c)},
-    h('div',{class:'t1'}, h('span',null,(horaireOf(c.heureDebut,c.heureFin)||{}).label?horaireOf(c.heureDebut,c.heureFin).label+' · '+horaireTxt(c):horaireTxt(c)), h('span',null, c.semaine&&c.semaine!=='AB'?h('span',{class:'badge'},'Sem. '+c.semaine):null, att?h('span',{class:'badge att'},' En attente'):null)),
+  const nk=slotNiveau(c), nv=NIV_COL[nk]; const hr=horaireOf(c.heureDebut,c.heureFin);
+  const card=h('button',{class:'slot'+(inGrid?' ing':'')+(nMod?' mod':'')+(att?' att':''), style:'--niv:'+nv.c, onclick:()=>{ UI.openSlot=c.id; renderSlotDrawer(s,c); }, 'aria-label':'Ouvrir '+slotNom(c), title:slotNom(c)+' · '+c.jour+' '+horaireTxt(c)+(c.salle?' · '+c.salle:'')},
+    h('div',{class:'t1'}, h('span',null,(hr&&hr.label?hr.label+' · ':'')+horaireTxt(c)), h('span',null, c.semaine&&c.semaine!=='AB'?h('span',{class:'badge'},'Sem. '+c.semaine):null, att?h('span',{class:'badge att'},'En attente'):null, inGrid?null:niveauChip(nk))),
     h('div',{class:'nm'}, slotNom(c)),
-    h('div',{class:'sub'}, [c.salle||'Salle ?', anim?persoNom(anim):'Animateur non attribué'].join(' · ')),
-    h('div',{class:'fill'}, h('div',{style:'width:'+Math.min(100,Math.round(c.eleves.length/Math.max(1,c.capacite)*100))+'%;background:'+fillColor(c.eleves.length,c.capacite)})),
-    h('div',{class:'t2'}, h('b',null, c.eleves.length+' / '+c.capacite+' élève'+(c.capacite>1?'s':'')), nMod?h('span',{class:'m'}, nMod+' modif'+(nMod>1?'s':'')):null));
+    h('div',{class:'sub'}, [c.salle||'Salle ?', anim?persoNom(anim):'Animateur ?'].join(' · ')),
+    h('div',{class:'t2'}, h('span',{class:'fill'}, h('span',{style:'width:'+Math.min(100,Math.round(c.eleves.length/Math.max(1,c.capacite)*100))+'%;background:'+(c.eleves.length>c.capacite?'#B91C1C':nv.c)})),
+      h('b',{style:c.eleves.length>c.capacite?'color:#B91C1C':''}, c.eleves.length+'/'+c.capacite), nMod?h('span',{class:'m', title:nMod+' changement(s) à diffuser'}, '● '+nMod):null));
   // Dépôt d'un élève glissé
   card.addEventListener('dragover', e=>{ if(e.dataTransfer.types.includes('text/coordo-eleve')){ e.preventDefault(); card.classList.add('drop'); } });
   card.addEventListener('dragleave', ()=>card.classList.remove('drop'));
@@ -1021,9 +1167,9 @@ function persoSelect(cur){
 function semaineSelect(cur){ return h('select',null, [['AB','Toutes les semaines'],['A','Semaine A uniquement'],['B','Semaine B uniquement']].map(([v,l])=>h('option',{value:v, selected:(cur||'AB')===v}, l))); }
 function defaultHoraire(){ const l=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)); return l.find(x=>x.debut>='15:30')||l[l.length-1]||{debut:'16:00',fin:'17:00'}; }
 function jourSelect(cur){ return h('select',null, JOURS.map(j=>h('option',{value:j, selected:j===cur}, j))); }
-function openNewSlotModal(s, jour){
+function openNewSlotModal(s, jour, hd0, hf0){
   const nom=h('input',{type:'text', placeholder:'ex. Méthodo 6e, Maths 4e–3e…'});
-  const dh=defaultHoraire(); const j=jourSelect(jour), hs=horaireSelect(dh.debut, dh.fin), salle=h('input',{type:'text', placeholder:'ex. CDI, B12'}), an=persoSelect(null), cap=h('input',{type:'number', min:'1', value:'10'}), sem=semaineSelect('AB');
+  const dh=hd0?{debut:hd0, fin:hf0}:defaultHoraire(); const j=jourSelect(jour), hs=horaireSelect(dh.debut, dh.fin), salle=h('input',{type:'text', placeholder:'ex. CDI, B12'}), an=persoSelect(null), cap=h('input',{type:'number', min:'1', value:'10'}), sem=semaineSelect('AB');
   const save=open=>{ const [hd,hf]=hs.value.split(',');
     snapshot('création de créneau');
     const c=createSlot(s,{nom:nom.value.trim(), jour:j.value, heureDebut:hd, heureFin:hf, salle:salle.value.trim(), animateurId:an.value||null, capacite:Math.max(1,parseInt(cap.value,10)||10), semaine:sem.value});
