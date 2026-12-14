@@ -1,10 +1,10 @@
 /* ════════════════════════════════════════════════════════════════════
-   Coordo'DF — Service Worker (v1.3.2)
+   Coordo'DF — Service Worker (v1.4.0)
    Fichier GÉNÉRÉ par dev/build.py à partir de dev/src/sw.js : ne pas le
    modifier à la main. L'application lit cette ligne d'en-tête pour savoir
    si une version plus récente est en ligne.
    ════════════════════════════════════════════════════════════════════ */
-const CACHE_NAME = 'coordodf-v1-3-2';
+const CACHE_NAME = 'coordodf-v1-4-0';
 const PRECACHE_URLS = ['./', 'index.html', 'manifest.json'];
 
 self.addEventListener('install', event => {
