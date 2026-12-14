@@ -137,6 +137,8 @@ table.t tr.off td{color:#9AA3B0}
 .chip{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--brd);border-radius:var(--r);background:var(--sur2);cursor:grab;user-select:none}
 .chip:active{cursor:grabbing}.chip .nm{flex:1;font-weight:600;font-size:13px}
 .chip.dragging{opacity:.5}
+.chip.on{background:var(--accbg);border-color:var(--accbrd)}
+.chip .nm{cursor:pointer}
 /* fiche créneau */
 .drawer-bg{position:fixed;inset:0;background:rgba(23,32,44,.35);z-index:50;display:flex;justify-content:flex-end}
 .drawer{width:min(1180px,100%);height:100%;overflow:auto;background:var(--bg);padding:18px 20px 40px;display:flex;flex-direction:column;gap:14px;box-shadow:-12px 0 30px rgba(23,32,44,.18)}
@@ -242,7 +244,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.3.0';
+const APP_VERSION = 'v1.3.1';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -925,6 +927,8 @@ function searchBox(){
     close(); const q=normNom(inp.value); if(q.length<2) return;
     const s=activeSession(); items=[];
     DB.eleves.filter(e=>eleveMatches(e, inp.value)||normNom(e.classe).includes(q)).slice(0,8).forEach(e=>items.push({lab:eleveNom(e), sub:e.classe+(e.actif===false?' · inactif':''), act:()=>openEleveCard(e.id)}));
+    const clsHit=[...new Set(DB.eleves.filter(e=>e.actif!==false && clsCanon(e.classe)===clsCanon(inp.value)).map(e=>e.classe))];
+    clsHit.forEach(cl=>{ const n=DB.eleves.filter(e=>e.actif!==false&&e.classe===cl).length; items.unshift({lab:'Classe '+cl, sub:n+' élèves : choisir et inscrire', act:()=>{ UI.elSt={q:'', niveau:'', classe:cl, regime:'', inactifs:false, sansCreneau:false, sel:new Set()}; go('eleves'); }}); });
     if(s) sortSlots(s.creneaux).filter(c=>normNom(slotNom(c)+' '+(c.salle||'')+' '+c.jour).includes(q)).slice(0,6).forEach(c=>items.push({lab:slotNom(c), sub:c.jour+' '+horaireTxt(c), act:()=>{ UI.view='planning'; UI.openSlot=c.id; render(); }}));
     DB.personnels.filter(p=>normNom(p.prenom+' '+p.nom).includes(q)).slice(0,5).forEach(p=>items.push({lab:persoNom(p), sub:p.fonction||p.type||'', act:()=>{ UI.equipeFocus=p.id; go('equipe'); }}));
     if(!items.length) items.push({lab:'Aucun résultat', sub:'', act:null});
@@ -1201,33 +1205,47 @@ function slotCard(s,c,inGrid){
   card.addEventListener('dragover', e=>{ if(e.dataTransfer.types.includes('text/coordo-eleve')){ e.preventDefault(); card.classList.add('drop'); } });
   card.addEventListener('dragleave', ()=>card.classList.remove('drop'));
   card.addEventListener('drop', e=>{ const raw=e.dataTransfer.getData('text/coordo-eleve'); card.classList.remove('drop'); if(!raw) return; e.preventDefault();
-    const {eid, from}=JSON.parse(raw); if(from && from!==c.id){ const f=findSlot(from); if(f) doTransfer(s, f.c, c, [eid]); } else doEnroll(s, c, [eid]); });
+    const o=JSON.parse(raw); const list=o.eids||[o.eid]; if(o.from && o.from!==c.id){ const f=findSlot(o.from); if(f) doTransfer(s, f.c, c, list); } else { UI.poolSel=new Set(); doEnroll(s, c, list); } });
   return card;
 }
-/** Élèves à placer : vœux sans inscription, puis recherche libre. Glisser-déposer sur un créneau. */
+/** Élèves à placer : vœux sans inscription, ou recherche (nom, classe). Cocher pour agir en groupe ; glisser sur un créneau. */
 function poolPanel(s){
-  const q=UI.poolQ||'';
+  const q=UI.poolQ||''; const sel=UI.poolSel=UI.poolSel||new Set();
   const enrolled=new Set(s.creneaux.flatMap(c=>c.eleves));
   const voeux=DB.demandes.filter(d=>d.sessionId===s.id && !enrolled.has(d.eleveId)).map(d=>eleveById(d.eleveId)).filter(Boolean);
+  const recherche=q.trim().length>=2;
   let list;
-  if(q.trim().length>=2){ const n=normNom(q); list=sortEleves(DB.eleves.filter(e=>e.actif!==false && (eleveMatches(e,q) || normNom(e.classe).includes(n)))).slice(0,40); }
+  if(recherche){ const n=normNom(q); list=sortEleves(DB.eleves.filter(e=>e.actif!==false && (eleveMatches(e,q) || normNom(e.classe).includes(n)))).slice(0,60); }
   else list=sortEleves(voeux);
-  const box=h('div',{style:'display:flex;flex-direction:column;gap:6px'});
+  [...sel].forEach(id=>{ if(!list.some(e=>e.id===id)) sel.delete(id); });
+  const refresh=()=>{ const old=document.querySelector('.pool'); if(old){ const np=poolPanel(s); old.replaceWith(np); } };
+  const box=h('div',{style:'display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto'});
   list.forEach(e=>{
     const n=eleveSlots(s,e.id).length;
-    const chip=h('div',{class:'chip', draggable:'true', title:'Glisser sur un créneau pour inscrire'}, gripIcon(), h('span',{class:'nm'}, eleveNom(e)), h('span',{class:'small muted'}, e.classe), regBadge(e.regime), n?h('span',{class:'badge', title:'Déjà inscrit sur '+n+' créneau(x)'}, n):null);
-    chip.addEventListener('dragstart', ev=>{ ev.dataTransfer.setData('text/coordo-eleve', JSON.stringify({eid:e.id})); ev.dataTransfer.effectAllowed='copy'; chip.classList.add('dragging'); });
+    const chk=h('input',{type:'checkbox', checked:sel.has(e.id), 'aria-label':'Choisir '+eleveNom(e)});
+    chk.addEventListener('click', ev=>ev.stopPropagation());
+    chk.addEventListener('change', ()=>{ chk.checked?sel.add(e.id):sel.delete(e.id); refresh(); });
+    const nm=h('span',{class:'nm'}, eleveNom(e));
+    const chip=h('div',{class:'chip'+(sel.has(e.id)?' on':''), draggable:'true', title:'Glisser sur un créneau pour inscrire (avec les élèves cochés)'}, chk, gripIcon(), nm, h('span',{class:'small muted'}, e.classe), regBadge(e.regime), n?h('span',{class:'badge', title:'Déjà inscrit sur '+n+' créneau(x)'}, n):null);
+    chip.addEventListener('dragstart', ev=>{ const ids=sel.has(e.id)&&sel.size>1 ? [...sel] : [e.id]; ev.dataTransfer.setData('text/coordo-eleve', JSON.stringify({eids:ids})); ev.dataTransfer.effectAllowed='copy'; chip.classList.add('dragging'); });
     chip.addEventListener('dragend', ()=>chip.classList.remove('dragging'));
-    chip.addEventListener('click', ()=>openEleveMenu(chip, s, e.id, null));
+    nm.addEventListener('click', ()=>openEleveMenu(chip, s, e.id, null));
     box.appendChild(chip);
   });
-  if(!list.length) box.appendChild(h('div',{class:'muted small'}, q.trim().length>=2?'Aucun élève trouvé.':'Aucun vœu en attente. Tapez un nom ou une classe pour chercher.'));
-  const inp=h('input',{type:'search', placeholder:'Nom ou classe (ex. 6e2)…', value:q, 'aria-label':'Chercher des élèves à placer'});
-  inp.addEventListener('input', ()=>{ UI.poolQ=inp.value; const p=inp.closest('.pool'); const np=poolPanel(s); p.replaceWith(np); const ni=np.querySelector('input'); ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); });
+  if(!list.length) box.appendChild(h('div',{class:'muted small'}, recherche?'Aucun élève trouvé.':'Aucun vœu en attente. Tapez un nom ou une classe (6e3) pour chercher.'));
+  const inp=h('input',{type:'search', placeholder:'Nom ou classe (ex. 6e3)…', value:q, 'aria-label':'Chercher des élèves à placer'});
+  inp.addEventListener('input', ()=>{ UI.poolQ=inp.value; UI.poolSel=new Set(); refresh(); const ni=document.querySelector('.pool input[type=search]'); ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); });
+  // Actions de groupe
+  const ids=()=>sel.size ? [...sel] : list.map(e=>e.id);
+  const act=h('button',{class:'btn sm pri', disabled:!list.length}, sel.size ? 'Inscrire les '+sel.size+' cochés à…' : 'Inscrire les '+list.length+' à…');
+  act.addEventListener('click', ()=>openPop(act, [h('b',null,'Inscrire '+ids().length+' élève(s) à :'), slotChoiceList(s, null, null, c=>{ closePop(); const l=ids(); UI.poolSel=new Set(); doEnroll(s, c, l); })]));
+  const all=h('label',{class:'chk small'}, h('input',{type:'checkbox', checked:list.length>0&&sel.size===list.length, onchange:ev=>{ UI.poolSel=new Set(ev.target.checked?list.map(e=>e.id):[]); refresh(); }}), 'Tout cocher');
   return h('aside',{class:'pool card'},
-    h('div',{style:'display:flex;justify-content:space-between;align-items:baseline'}, h('h3',null,'Élèves à placer'), h('span',{class:'muted small'}, voeux.length+' vœu'+(voeux.length>1?'x':'')+' en attente')),
-    h('div',{class:'small muted'}, 'Glissez une étiquette sur un créneau pour inscrire l’élève, ou cliquez dessus.'),
-    inp, box);
+    h('div',{style:'display:flex;justify-content:space-between;align-items:baseline'}, h('h3',null,'Élèves à placer'), h('span',{class:'muted small'}, recherche ? list.length+' trouvé'+(list.length>1?'s':'') : voeux.length+' vœu'+(voeux.length>1?'x':'')+' en attente')),
+    inp,
+    list.length ? h('div',{class:'bar', style:'gap:8px'}, all, h('span',{class:'spacer'}), act) : null,
+    h('div',{class:'small muted'}, 'Cochez des élèves puis « Inscrire à… », ou glissez-les sur un créneau.'),
+    box);
 }
 function welcomeCard(){
   return h('div',{class:'card', style:'max-width:720px;display:flex;flex-direction:column;gap:12px'},
