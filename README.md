@@ -1,0 +1,40 @@
+# Coordo'DF
+
+Outil de coordination du dispositif **Devoirs faits** au collège : créneaux, élèves, équipe, vœux, suivi et listes à diffuser.
+
+Un seul fichier HTML, hors ligne. Les données restent dans le navigateur de l'ordinateur utilisé.
+
+## Reprendre une base Gest'DF
+
+1. Dans Gest'DF, cliquer sur « Sauvegarder » pour obtenir le fichier `.json`.
+2. Dans Coordo'DF, choisir « Reprendre une sauvegarde » (ou glisser le fichier sur la page).
+3. Nommer les créneaux et indiquer les salles dans le planning.
+4. Menu Élèves › « Importer depuis Pronote » avec un export contenant la colonne **Régime** : les élèves existants sont mis à jour, leurs inscriptions sont conservées.
+
+## Sauvegardes
+
+- **Sauvegarder (.json)** : sauvegarde complète de Coordo'DF (noms et salles des créneaux, régimes, journal des modifications, dates d'inscription).
+- **Réglages › Exporter pour Gest'DF** : base au format strict de Gest'DF, pour qui veut reprendre l'organisation dans Gest'DF (les noms de créneaux, salles et régimes n'y figurent pas).
+
+## Nouveautés par rapport à Gest'DF
+
+- Créneaux nommés, avec salle ; jour, horaire, animateur, capacité et semaine modifiables sur place.
+- Inscription de plusieurs élèves à la fois (classe ou liste de noms, touche Entrée).
+- Clic sur un élève : transférer vers un autre créneau, ajouter un créneau, retirer. Transfert groupé.
+- Glisser-déposer des élèves sur les créneaux.
+- Régime (demi-pensionnaire, externe, interne) visible partout.
+- Journal des modifications, créneaux et élèves modifiés surlignés, liste à diffuser imprimable ou à copier dans un message.
+- Listes imprimables par créneau (avec colonnes d'émargement), par professeur et par classe.
+- Import Pronote : fichier Excel, CSV ou copier-coller, colonnes reconnues automatiquement, correspondance des classes mémorisée, bilan de l'import, élèves partis signalés.
+- Annulation de la dernière action.
+
+## Développement
+
+- `coordo-df.html` : l'application, assemblée par `python dev/build.py` à partir de `dev/src/`.
+- `index.html` : copie publiée (faite par `publier.bat`).
+- Tests : `python dev/make_fixture.py` puis `python dev/test_app.py` (Playwright, données fictives).
+
+## Licence
+
+GNU GPL v3 ou ultérieure. Dérivé de [Gest'Devoirs faits](https://forge.apps.education.fr/perdirlab/gest-df) (Perdir Lab, Adel Litaiem), GPL-3.0-or-later.
+Lecture des fichiers Excel : SheetJS Community Edition 0.18.5 (Apache-2.0).
