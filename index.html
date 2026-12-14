@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F4FB8">
 <title>Coordo'DF · Devoirs faits</title>
 <!--
   Coordo'DF — coordination du dispositif Devoirs faits.
@@ -167,6 +169,9 @@ table.t tr.off td{color:#9AA3B0}
 .pgrid .split{display:grid;grid-template-columns:1fr 1fr;padding:0}.pgrid .split>div{padding:2px 4px;font-size:8pt}.pgrid .split>div+div{border-left:1px dashed #000}
 .pdoc .lvon{font-weight:700;text-align:center}
 .bilan-obs{border:1px solid #999;padding:6px 10px;margin-top:8px;font-size:10pt}
+.maj-bandeau{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:130;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--acc);color:#fff;box-shadow:0 10px 30px rgba(23,32,44,.25);max-width:94vw}
+.maj-bandeau .btn.pri{background:#fff;color:var(--acc);border-color:#fff}
+.maj-barre{width:160px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.maj-barre>div{height:6px;background:#fff;width:0;transition:width .3s}
 </style>
 </head>
 <body>
@@ -187,7 +192,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.0.0';
+const APP_VERSION = 'v1.1.0';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -220,8 +225,7 @@ const DEFAULT_DB = {
       {id:'v5',nom:"Pont de l'Ascension",debut:'2027-05-05',fin:'2027-05-10'}],
     feries:[{id:'f1',nom:'Armistice',date:'2026-11-11'},{id:'f2',nom:'Lundi de Pâques',date:'2027-03-29'},{id:'f3',nom:'Lundi de Pentecôte',date:'2027-05-17'}]},
   budget:{heuresAllouees:0,saisies:[]},
-  horaires:[{id:'h1',debut:'08:30',fin:'09:30'},{id:'h2',debut:'09:30',fin:'10:30'},{id:'h3',debut:'10:30',fin:'11:30'},{id:'h4',debut:'11:30',fin:'12:30'},
-    {id:'h5',debut:'13:00',fin:'14:00'},{id:'h6',debut:'14:00',fin:'15:00'},{id:'h7',debut:'15:00',fin:'16:00'},{id:'h8',debut:'16:00',fin:'17:00'},{id:'h9',debut:'17:00',fin:'18:00'}],
+  horaires:null, // rempli plus bas avec les horaires du collège (PlanClasse)
   documents:{
     appelTexte:"Les personnels souhaitant animer une ou plusieurs séances de Devoirs Faits sont invités à indiquer, sur la grille ci-dessous, le ou les créneaux sur lesquels ils se positionnent, en précisant leur nom dans la case correspondante.",
     ficheTexte:"Indiquez dans les cases de la grille ci-dessous, par ordre de préférence (1, 2, 3), les créneaux sur lesquels vous souhaitez inscrire votre enfant. Un seul vœu suffit si vous le souhaitez — trois est un maximum, pas une obligation.",
@@ -232,6 +236,33 @@ const DEFAULT_DB = {
   // Extension Coordo'DF (ignorée par Gest'DF, conservée dans le .json)
   coordo:{version:APP_VERSION, journal:[], diffusions:{}, clsAliases:{}}
 };
+
+/** Horaires du collège, repris de PlanClasse (sonnerie M1–M4, S0 sur la pause méridienne, S1–S4). */
+const PLANCLASSE_HORAIRES = [['08:10','09:05','M1'],['09:10','10:05','M2'],['10:20','11:15','M3'],['11:20','12:15','M4'],
+  ['12:50','13:40','S0'],['13:45','14:40','S1'],['14:45','15:40','S2'],['15:50','16:45','S3'],['16:50','17:45','S4']];
+const horairesFrom = list => list.map((x,i)=>({id:'h'+(i+1), debut:x[0], fin:x[1], label:x[2]||''}));
+DEFAULT_DB.horaires = horairesFrom(PLANCLASSE_HORAIRES);
+function horaireLabel(x){ return (x.label?x.label+' · ':'')+x.debut+' – '+x.fin; }
+function horaireOf(hd, hf){ return DB.horaires.find(x=>x.debut===hd&&x.fin===hf)||null; }
+const toMin = s => { const m=String(s||'').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1])*60+(+m[2]) : NaN; };
+/** Propositions de recalage : chaque créneau dont l'horaire n'existe pas est rapproché de l'horaire le plus proche (45 min au plus). */
+function planRecalage(horaires){
+  const out=[];
+  DB.sessions.forEach(s=>s.creneaux.forEach(c=>{
+    if(horaires.some(x=>x.debut===c.heureDebut&&x.fin===c.heureFin)) return;
+    let best=null, d=Infinity; horaires.forEach(x=>{ const e=Math.abs(toMin(x.debut)-toMin(c.heureDebut)); if(e<d){ d=e; best=x; } });
+    out.push({s, c, to: d<=45 ? best : null});
+  }));
+  return out;
+}
+/** Lit les horaires d'une sauvegarde PlanClasse (customBell), sinon null. */
+function horairesFromPlanClasse(o){
+  const b=o && (o.customBell || (o.S && o.S.customBell));
+  if(!Array.isArray(b) || !b.length) return null;
+  let m=0, s=0;
+  return b.filter(x=>Array.isArray(x)&&x[0]&&x[1]).sort((a,c)=>String(a[0]).localeCompare(String(c[0]))).map((x,i)=>({id:'h'+(i+1), debut:x[0], fin:x[1],
+    label: x[2] || (toMin(x[0])<toMin('12:30') ? 'M'+(++m) : 'S'+(++s))}));
+}
 
 let DB = null;
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -763,6 +794,8 @@ async function importJsonFiles(files){
     if(parsed && parsed.type==='devoirs-faits-suivi'){ const r=integrateSuiviReturn(parsed);
       toast(r.error ? 'Retour ignoré ('+file.name+') : '+r.error : 'Retour de '+r.animNom+' ('+r.periode.nom+') : '+r.ok+' élève(s)'+(r.unmatched?', '+r.unmatched+' non retrouvé(s)':''));
       if(!r.error){ UI.suiviSessionId=r.session.id; UI.suiviPeriodeId=r.periode.id; if(UI.view==='suivi') render(); } continue; }
+    const hsPc=horairesFromPlanClasse(parsed);
+    if(hsPc && !isValidBackup(parsed)){ openHorairesModal(hsPc, 'Horaires lus dans la sauvegarde PlanClasse'); continue; }
     if(!isValidBackup(parsed)){ toast("Ce fichier n'est ni une sauvegarde Gest’DF / Coordo'DF ni un retour de suivi"); continue; }
     const src = parsed.coordo ? "Coordo'DF" : 'Gest’DF';
     const nE=(parsed.eleves||[]).length, nS=(parsed.sessions||[]).length;
@@ -770,6 +803,8 @@ async function importJsonFiles(files){
     snapshot('rechargement de sauvegarde');
     delete parsed.format; delete parsed.formatVersion; delete parsed.exporteLe;
     DB=ensureDBShape(parsed); saveDB(); UI.sessionId=null; UI.openSlot=null; render(); toast('Sauvegarde '+src+' rechargée', true);
+    const pc=horairesFrom(PLANCLASSE_HORAIRES);
+    if(src!=="Coordo'DF" && !pc.every(x=>DB.horaires.some(y=>y.debut===x.debut&&y.fin===x.fin))) setTimeout(()=>openHorairesModal(pc, 'Passer aux horaires du collège (PlanClasse) ?'), 400);
   }
 }
 function initDragAndDropFiles(){
@@ -780,6 +815,74 @@ function initDragAndDropFiles(){
   document.addEventListener('drop', e=>{ if(!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); depth=0; document.body.style.outline='';
     const files=[...e.dataTransfer.files]; const js=files.filter(f=>/\.json$/i.test(f.name)); if(js.length) importJsonFiles(js);
     const tab=files.filter(f=>/\.(csv|txt|xlsx|xls)$/i.test(f.name)); if(tab.length){ UI.view='eleves'; render(); startEleveImportFromFile(tab[0]); } });
+}
+
+/* ═══ Version et mise à jour automatique (même principe que PlanClasse) ═══
+   La version en ligne est lue dans l'en-tête de sw.js, généré par dev/build.py
+   avec APP_VERSION : les trois marqueurs (APP_VERSION, en-tête de sw.js,
+   CACHE_NAME) restent alignés sans saisie manuelle. */
+const MAJ_CLE='coordoDF_majDerniere';
+function majVersionSw(txt){ const m=String(txt||'').match(/Service Worker \((v\d+\.\d+\.\d+)\)/); return m?m[1]:''; }
+function majComparer(a,b){ const p=x=>String(x||'').replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0); const A=p(a),B=p(b);
+  for(let i=0;i<3;i++){ const x=A[i]||0, y=B[i]||0; if(x!==y) return x<y?-1:1; } return 0; }
+function majNomCache(v){ return 'coordodf-'+String(v||'').replace(/\./g,'-'); }
+function majEnLigne(){ return location.protocol==='https:'; }
+function majDerniere(){ let d=''; try{ d=localStorage.getItem(MAJ_CLE)||''; }catch(e){} const t=Date.parse(d); return isFinite(t)?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''; }
+/** Contrôle à chaque ouverture : version en ligne plus récente, '' si à jour, null si impossible. */
+async function majVerifier(){
+  try{
+    if(!majEnLigne() || navigator.onLine===false) return null;
+    const r=await fetch('sw.js?maj='+Date.now(), {cache:'no-store'}); if(!r||!r.ok) return null;
+    const v=majVersionSw(await r.text());
+    try{ localStorage.setItem(MAJ_CLE, new Date().toISOString()); }catch(e){}
+    if(v && majComparer(APP_VERSION, v)<0){ majBandeau(v); return v; }
+    return '';
+  }catch(e){ console.warn('[maj] contrôle', e); return null; }
+}
+function majBandeau(v){
+  const old=$('#maj-bandeau'); if(old) old.remove();
+  const tx=h('span',null,'Nouvelle version '+v+' disponible (vous avez '+APP_VERSION+').');
+  const ok=h('button',{class:'btn sm pri'},'Mettre à jour'), later=h('button',{class:'btn sm ghost', style:'color:#fff', title:'Le bandeau reviendra à la prochaine ouverture'},'Plus tard');
+  const b=h('div',{id:'maj-bandeau', class:'maj-bandeau', role:'status'}, tx, ok, later);
+  ok.addEventListener('click', ()=>majAppliquer(v, b, tx)); later.addEventListener('click', ()=>b.remove());
+  document.body.appendChild(b);
+}
+/** Télécharge la nouvelle page, vérifie sa version, vide les caches, met à jour le service worker et recharge. */
+async function majAppliquer(v, b, tx){
+  [...b.querySelectorAll('button')].forEach(x=>x.remove());
+  const bar=h('div',{class:'maj-barre'}, h('div')); b.appendChild(bar);
+  const etape=(t,f)=>{ tx.textContent=t; bar.firstChild.style.width=Math.round((f||0)*100)+'%'; };
+  try{
+    etape('Téléchargement de la version '+v+'…', .1); saveDB();
+    const page=location.href.split('#')[0].split('?')[0];
+    const r=await fetch(page+'?maj='+Date.now(), {cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status);
+    const html=await r.text(); etape('Installation…', .7);
+    if(html.indexOf("const APP_VERSION = '"+v+"'")<0){ etape('La version '+v+' n’est pas encore servie par le site : réessayez dans quelques minutes.', 1); b.appendChild(h('button',{class:'btn sm', onclick:()=>b.remove()},'Fermer')); return; }
+    if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k)));
+      const c=await caches.open(majNomCache(v)); const rep=()=>new Response(html,{status:200, headers:{'Content-Type':'text/html; charset=utf-8'}});
+      await c.put(page, rep()); await c.put(new URL('index.html', page).href, rep()); await c.put(new URL('./', page).href, rep()); }
+    if(navigator.serviceWorker){ const reg=await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); }
+    etape('Redémarrage…', 1); location.reload();
+  }catch(e){ console.warn('[maj]', e); etape('Mise à jour impossible pour l’instant (réseau ?). Fermez et rouvrez l’application deux fois.', 1); b.appendChild(h('button',{class:'btn sm', onclick:()=>b.remove()},'Fermer')); }
+}
+function majInit(){
+  if(majEnLigne() && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(e=>console.warn('[sw]', e));
+  majVerifier();
+}
+/** Carte « À propos » des Réglages. */
+function aProposCard(){
+  const st=h('span',{class:'small muted'}, majDerniere()?'Dernière vérification : '+majDerniere():'');
+  const b=h('button',{class:'btn'}, 'Vérifier les mises à jour');
+  b.addEventListener('click', async()=>{
+    if(!majEnLigne()){ st.textContent='Vérification possible seulement dans l’application en ligne (planclasse.github.io/CoordoDF).'; return; }
+    if(navigator.onLine===false){ st.textContent='Hors ligne : vérification impossible.'; return; }
+    b.disabled=true; st.textContent='Vérification…'; const v=await majVerifier(); b.disabled=false;
+    st.textContent = v===null ? 'Site injoignable pour l’instant, réessayez plus tard.' : v ? 'Version '+v+' disponible : utilisez « Mettre à jour » dans le bandeau.' : 'Vous avez la dernière version ('+APP_VERSION+'). Dernière vérification : '+majDerniere();
+  });
+  return h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h2',null,'À propos'),
+    h('div',null, "Coordo'DF ", h('b',null,APP_VERSION), majEnLigne()?' · application en ligne, mise à jour vérifiée à chaque ouverture':' · fichier ouvert depuis l’ordinateur (pas de mise à jour automatique)'),
+    h('div',{class:'bar'}, b, st),
+    h('div',{class:'small muted'}, 'Dérivé de Gest’Devoirs faits (Perdir Lab, A. Litaiem) · licence GNU GPL v3 ou ultérieure · lecture Excel : SheetJS CE 0.18.5.'));
 }
 
 /* ═══ Planning de la session ════════════════════════════════════════ */
@@ -819,7 +922,7 @@ function slotCard(s,c){
   const nMod=UI.highlight ? slotModCount(s.id,c.id) : 0;
   const anim=persoById(c.animateurId); const att=(c.statut||'actif')==='attente';
   const card=h('button',{class:'slot'+(nMod?' mod':'')+(att?' att':''), onclick:()=>{ UI.openSlot=c.id; renderSlotDrawer(s,c); }, 'aria-label':'Ouvrir '+slotNom(c)},
-    h('div',{class:'t1'}, h('span',null,horaireTxt(c)), h('span',null, c.semaine&&c.semaine!=='AB'?h('span',{class:'badge'},'Sem. '+c.semaine):null, att?h('span',{class:'badge att'},' En attente'):null)),
+    h('div',{class:'t1'}, h('span',null,(horaireOf(c.heureDebut,c.heureFin)||{}).label?horaireOf(c.heureDebut,c.heureFin).label+' · '+horaireTxt(c):horaireTxt(c)), h('span',null, c.semaine&&c.semaine!=='AB'?h('span',{class:'badge'},'Sem. '+c.semaine):null, att?h('span',{class:'badge att'},' En attente'):null)),
     h('div',{class:'nm'}, slotNom(c)),
     h('div',{class:'sub'}, [c.salle||'Salle ?', anim?persoNom(anim):'Animateur non attribué'].join(' · ')),
     h('div',{class:'fill'}, h('div',{style:'width:'+Math.min(100,Math.round(c.eleves.length/Math.max(1,c.capacite)*100))+'%;background:'+fillColor(c.eleves.length,c.capacite)})),
@@ -907,18 +1010,20 @@ async function deleteSessionFlow(s){
 
 /* ── Création d'un créneau ───────────────────────────────────────── */
 function horaireSelect(hd, hf){
-  const opts=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).map(x=>x.debut+','+x.fin);
-  const cur=(hd&&hf)?hd+','+hf:''; if(cur && !opts.includes(cur)) opts.unshift(cur);
-  return h('select',null, opts.map(v=>h('option',{value:v, selected:v===cur}, v.replace(',',' – '))));
+  const list=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut));
+  const cur=(hd&&hf)?hd+','+hf:''; const opts=list.map(x=>[x.debut+','+x.fin, horaireLabel(x)]);
+  if(cur && !opts.some(o=>o[0]===cur)) opts.unshift([cur, hd+' – '+hf+' (hors grille)']);
+  return h('select',null, opts.map(([v,l])=>h('option',{value:v, selected:v===cur}, l)));
 }
 function persoSelect(cur){
   return h('select',null, h('option',{value:''},'— Non attribué —'), DB.personnels.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr')).map(p=>h('option',{value:p.id, selected:p.id===cur}, persoNom(p)+(p.fonction?' · '+p.fonction:''))));
 }
 function semaineSelect(cur){ return h('select',null, [['AB','Toutes les semaines'],['A','Semaine A uniquement'],['B','Semaine B uniquement']].map(([v,l])=>h('option',{value:v, selected:(cur||'AB')===v}, l))); }
+function defaultHoraire(){ const l=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)); return l.find(x=>x.debut>='15:30')||l[l.length-1]||{debut:'16:00',fin:'17:00'}; }
 function jourSelect(cur){ return h('select',null, JOURS.map(j=>h('option',{value:j, selected:j===cur}, j))); }
 function openNewSlotModal(s, jour){
   const nom=h('input',{type:'text', placeholder:'ex. Méthodo 6e, Maths 4e–3e…'});
-  const j=jourSelect(jour), hs=horaireSelect('16:00','17:00'), salle=h('input',{type:'text', placeholder:'ex. CDI, B12'}), an=persoSelect(null), cap=h('input',{type:'number', min:'1', value:'10'}), sem=semaineSelect('AB');
+  const dh=defaultHoraire(); const j=jourSelect(jour), hs=horaireSelect(dh.debut, dh.fin), salle=h('input',{type:'text', placeholder:'ex. CDI, B12'}), an=persoSelect(null), cap=h('input',{type:'number', min:'1', value:'10'}), sem=semaineSelect('AB');
   const save=open=>{ const [hd,hf]=hs.value.split(',');
     snapshot('création de créneau');
     const c=createSlot(s,{nom:nom.value.trim(), jour:j.value, heureDebut:hd, heureFin:hf, salle:salle.value.trim(), animateurId:an.value||null, capacite:Math.max(1,parseInt(cap.value,10)||10), semaine:sem.value});
@@ -1372,7 +1477,7 @@ function viewPropositions(main, s){
 }
 function viewDispos(main, s){
   const pSel=persoSelect(null); pSel.firstChild.textContent='— Choisir —';
-  const j=jourSelect('Lundi'), hs=horaireSelect('16:00','17:00'), se=semaineSelect('AB');
+  const dh=defaultHoraire(); const j=jourSelect('Lundi'), hs=horaireSelect(dh.debut,dh.fin), se=semaineSelect('AB');
   main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h3',null,'Ajouter une disponibilité'),
     h('div',{class:'bar'}, h('label',{class:'f'},'Personnel',pSel), h('label',{class:'f'},'Jour',j), h('label',{class:'f'},'Horaire',hs), h('label',{class:'f'},'Semaine',se),
       h('button',{class:'btn pri', style:'align-self:flex-end', onclick:()=>{ if(!pSel.value){ toast('Choisissez un personnel'); return; } const [a,b]=hs.value.split(',');
@@ -1643,7 +1748,7 @@ function cellCoverage(s, jour, hr){ const m=s.creneaux.filter(c=>c.jour===jour&&
   if(m.some(c=>(c.semaine||'AB')==='AB')) return {state:'full', m}; return {state:'split', m, A:m.filter(c=>c.semaine==='A'), B:m.filter(c=>c.semaine==='B')}; }
 function gridDoc(s, cellFn){
   const g=h('div',{class:'pgrid'}, h('div',{class:'hc'}), JOURS.map(j=>h('div',{class:'hc'},j)));
-  DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).forEach(hr=>{ g.appendChild(h('div',{class:'tc'}, hr.debut+' – '+hr.fin)); JOURS.forEach(j=>g.appendChild(cellFn(j,hr))); });
+  DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).forEach(hr=>{ g.appendChild(h('div',{class:'tc'}, horaireLabel(hr))); JOURS.forEach(j=>g.appendChild(cellFn(j,hr))); });
   return g;
 }
 function docPage(title, sessionLabel, text, grid, extra){ return h('div',{class:'pdoc'}, printHeader(), h('h1',{style:'text-align:center'}, title), sessionLabel?h('div',{style:'text-align:center'}, sessionLabel):null, text?h('p',null,text):null, grid, extra||null, sigBlock()); }
@@ -1717,11 +1822,18 @@ function viewReglages(main){
     h('div',{class:'grid2'}, f('nom','Nom de l’établissement','Collège …'), f('ville','Ville'), f('signataire','Nom du signataire'), f('qualite','Qualité du signataire','ex. Le principal')),
     h('div',{class:'grid2'}, logo('logoEtab','Logo de l’établissement'), logo('logoAcad','Logo de l’académie'))));
   // Horaires
-  const hd=h('input',{type:'time', value:'12:30'}), hf=h('input',{type:'time', value:'13:30'});
+  const hd=h('input',{type:'time', value:'12:20'}), hf=h('input',{type:'time', value:'13:00'}), hl=h('input',{type:'text', placeholder:'ex. Midi', style:'width:90px'});
+  const hors=planRecalage(DB.horaires).length;
   main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h2',null,'Horaires des créneaux'),
-    h('div',{class:'small muted'}, 'Ils servent de référence pour créer les créneaux et pour les grilles imprimées.'),
-    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px'}, DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).map(x=>h('span',{class:'cand'}, x.debut+' – '+x.fin, h('button',{class:'btn sm ghost', 'aria-label':'Retirer '+x.debut, onclick:()=>{ if(DB.horaires.length<=1){ toast('Gardez au moins un horaire'); return; } DB.horaires=DB.horaires.filter(y=>y.id!==x.id); saveDB(); render(); }}, '✕')))),
-    h('div',{class:'bar'}, hd, h('span',null,'à'), hf, h('button',{class:'btn', onclick:()=>{ if(!hd.value||!hf.value||hf.value<=hd.value){ toast('Horaire invalide'); return; } if(DB.horaires.some(x=>x.debut===hd.value&&x.fin===hf.value)){ toast('Horaire déjà présent'); return; } DB.horaires.push({id:uid(), debut:hd.value, fin:hf.value}); saveDB(); render(); }}, '+ Ajouter un horaire'))));
+    h('div',{class:'small muted'}, 'Ils servent à créer les créneaux et aux grilles imprimées. Par défaut : les horaires du collège repris de PlanClasse (M1 à M4, S0 de 12:50 à 13:40 sur la pause méridienne, S1 à S4).'),
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px'}, DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut)).map(x=>{ const used=DB.sessions.reduce((n,s)=>n+s.creneaux.filter(c=>c.heureDebut===x.debut&&c.heureFin===x.fin).length,0);
+      return h('span',{class:'cand', title:used?used+' créneau(x) sur cet horaire':''}, h('b',null,x.label||''), ' '+x.debut+' – '+x.fin, used?h('span',{class:'badge'},used):null,
+        h('button',{class:'btn sm ghost', 'aria-label':'Retirer '+x.debut, onclick:()=>{ if(DB.horaires.length<=1){ toast('Gardez au moins un horaire'); return; } snapshot('horaire'); DB.horaires=DB.horaires.filter(y=>y.id!==x.id); saveDB(); render(); toast('Horaire retiré', true); }}, '✕')); })),
+    hors?h('div',{class:'note-mod'}, hors+' créneau(x) ont un horaire hors de cette grille. ', h('button',{class:'btn sm', onclick:()=>openHorairesModal(DB.horaires.map(x=>Object.assign({},x)), 'Recaler les créneaux sur la grille')}, 'Les recaler…')):null,
+    h('div',{class:'bar'}, hl, hd, h('span',null,'à'), hf, h('button',{class:'btn', onclick:()=>{ if(!hd.value||!hf.value||hf.value<=hd.value){ toast('Horaire invalide'); return; } if(DB.horaires.some(x=>x.debut===hd.value&&x.fin===hf.value)){ toast('Horaire déjà présent'); return; } snapshot('horaire'); DB.horaires.push({id:uid(), debut:hd.value, fin:hf.value, label:hl.value.trim()}); saveDB(); render(); }}, '+ Ajouter un horaire'),
+      h('span',{class:'spacer'}),
+      h('button',{class:'btn', onclick:()=>openHorairesModal(horairesFrom(PLANCLASSE_HORAIRES), 'Horaires du collège (PlanClasse)')}, 'Revenir aux horaires du collège'),
+      h('button',{class:'btn', onclick:()=>filePicker('.json', false, async fs=>{ if(!fs[0]) return; try{ const o=JSON.parse(decodeTextBuffer(await readFileAsBuffer(fs[0]))); const hs=horairesFromPlanClasse(o); if(!hs){ toast('Aucun horaire trouvé dans ce fichier'); return; } openHorairesModal(hs, 'Horaires lus dans la sauvegarde PlanClasse'); }catch(e){ toast('Fichier illisible'); } })}, 'Lire une sauvegarde PlanClasse…'))));
   // Calendrier
   const di=(k,lab)=>{ const i=h('input',{type:k==='label'?'text':'date', value:cal[k]||''}); i.addEventListener('change', ()=>{ cal[k]=i.value; saveDB(); toast('Enregistré'); }); return h('label',{class:'f'},lab,i); };
   const alt=h('input',{type:'checkbox', checked:!!cal.alternanceActive}); alt.addEventListener('change', ()=>{ cal.alternanceActive=alt.checked; saveDB(); render(); });
@@ -1747,10 +1859,28 @@ function viewReglages(main){
     h('p',{class:'small', style:'margin:0'}, h('b',null,'RGPD. '), 'Les sauvegardes et les mini-applications des animateurs contiennent des noms d’élèves : conservez-les sur un support protégé, transmettez-les par la messagerie professionnelle et supprimez-les en fin d’année. Faites inscrire l’usage au registre des traitements par le chef d’établissement.'),
     h('div',{class:'bar'}, h('span',{class:'spacer'}), h('button',{class:'btn danger', onclick:async()=>{ if(!await ask('Effacer toutes les données', 'Effacer toutes les données de Coordo’DF sur cet ordinateur ? Faites d’abord une sauvegarde si besoin.', 'Tout effacer', true)) return;
       snapshot('effacement complet'); DB=ensureDBShape(clone(DEFAULT_DB)); saveDB(); UI.sessionId=null; go('planning'); toast('Données effacées', true); }}, 'Effacer toutes les données de cet ordinateur'))));
-  main.appendChild(h('div',{class:'small muted'}, "Coordo'DF "+APP_VERSION+' · dérivé de Gest’Devoirs faits (Perdir Lab, A. Litaiem) · licence GNU GPL v3 ou ultérieure.'));
+  main.appendChild(aProposCard());
 }
 
-loadDB(); render(); initDragAndDropFiles();
+/** Applique une grille d'horaires et propose de recaler les créneaux existants (journalisé, annulable). */
+function openHorairesModal(horaires, titre){
+  const recal=planRecalage(horaires); const chks=new Map();
+  const body=h('div',{style:'display:flex;flex-direction:column;gap:12px'},
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px'}, horaires.map(x=>h('span',{class:'cand'}, h('b',null,x.label||''), ' '+x.debut+' – '+x.fin))));
+  if(recal.length){
+    body.appendChild(h('div',{style:'font-weight:700'}, recal.length+' créneau(x) n\u2019ont pas d\u2019horaire correspondant'));
+    body.appendChild(h('div',{class:'scrollx'}, h('table',{class:'t'}, h('thead',null,h('tr',null,h('th',null,''),h('th',null,'Session'),h('th',null,'Créneau'),h('th',null,'Actuel'),h('th',null,'Proposé'))),
+      h('tbody',null, recal.map(r=>{ const k=h('input',{type:'checkbox', checked:!!r.to, disabled:!r.to, 'aria-label':'Recaler'}); chks.set(r,k);
+        return h('tr',null, h('td',null,k), h('td',null,r.s.nom), h('td',null,h('b',null,slotNom(r.c))+' · '+r.c.jour), h('td',null,horaireTxt(r.c)), h('td',null, r.to?horaireLabel(r.to):h('span',{class:'muted'},'aucun proche : inchangé'))); })))));
+    body.appendChild(h('div',{class:'small muted'}, 'Les créneaux décochés gardent leur horaire actuel (affiché « hors grille »). Les changements entrent dans le journal des modifications.'));
+  } else body.appendChild(h('div',{class:'muted'}, 'Tous les créneaux existants tombent déjà sur ces horaires.'));
+  openModal(titre, body, {wide:true, footer:[h('button',{class:'btn',onclick:closeModal},'Annuler'), h('button',{class:'btn pri', onclick:()=>{
+    snapshot('changement d\u2019horaires'); DB.horaires=horaires.map(x=>({id:x.id||uid(), debut:x.debut, fin:x.fin, label:x.label||''}));
+    let n=0; chks.forEach((k,r)=>{ if(k.checked&&r.to){ updateSlot(r.s, r.c, {heureDebut:r.to.debut, heureFin:r.to.fin}); n++; } });
+    saveDB(); closeModal(); render(); toast('Horaires appliqués'+(n?', '+n+' créneau(x) recalé(s)':''), true); }}, 'Appliquer')]});
+}
+
+loadDB(); render(); initDragAndDropFiles(); majInit();
 </script>
 </body>
 </html>

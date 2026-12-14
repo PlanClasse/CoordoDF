@@ -27,6 +27,8 @@ Un seul fichier HTML, hors ligne. Les données restent dans le navigateur de l'o
 - Listes imprimables par créneau (avec colonnes d'émargement), par professeur et par classe.
 - Import Pronote : fichier Excel, CSV ou copier-coller, colonnes reconnues automatiquement, correspondance des classes mémorisée, bilan de l'import, élèves partis signalés.
 - Annulation de la dernière action.
+- Horaires du collège (M1 à M4, S0, S1 à S4, repris de PlanClasse), recalage automatique des créneaux d'une base Gest'DF.
+- Numéro de version et mise à jour automatique : à chaque ouverture, l'application en ligne vérifie s'il existe une version plus récente et propose « Mettre à jour ».
 
 ## Développement
 
