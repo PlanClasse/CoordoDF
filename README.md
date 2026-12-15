@@ -23,6 +23,7 @@ Un seul fichier HTML, hors ligne. Les données restent dans le navigateur de l'o
 - Coanimation : plusieurs animateurs par créneau.
 - Liste à diffuser organisée : nouveaux créneaux (avec leurs élèves), créneaux modifiés, arrivées et départs par créneau, créneaux supprimés.
 - Écran d'ouverture (importer ou démarrer de zéro), bouton Importer à côté de Sauvegarder, zoom de l'interface.
+- Statistiques : vue d'ensemble (couverture par niveau, régimes, créneaux par élève, vœux satisfaits, remplissage jour × horaire), tableaux triables par élève, professeur, créneau et classe, évolution entre sessions, export CSV et synthèse imprimable.
 - Menu en cartes qui indiquent où l'on en est (élèves à placer, changements à diffuser…), repliable en rail d'icônes.
 
 - Créneaux nommés, avec salle ; jour, horaire, animateur, capacité et semaine modifiables sur place.

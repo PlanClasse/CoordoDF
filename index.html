@@ -239,6 +239,14 @@ table.t tr.off td{color:#9AA3B0}
 @media (max-width:640px){ .startgrid{grid-template-columns:1fr} }
 .seg.zoom button{padding:6px 9px;font-size:13px}
 @media screen{ body{zoom:var(--zoom,1)} }
+.hbar,.hbar2{display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:10px;font-size:13px}
+.hbar .hl,.hbar2 .hl{font-weight:600;color:var(--tx)}.hbar .hv,.hbar2 .hv{color:var(--tx2);white-space:nowrap;font-size:12.5px}
+.hbar .ht{height:12px;border-radius:6px;background:#F0ECE4;overflow:hidden;display:block}.hbar .ht>span{display:block;height:12px;border-radius:6px}
+.hbar2 .ht{position:relative;height:14px;display:block}.hbar2 .ht>span{position:absolute;left:0;top:0;height:14px;border-radius:7px}.hbar2 .ht>.hbg{background:#ECE8DF}
+.heat th{white-space:nowrap}.heat td.hc{text-align:center;border:2px solid var(--sur);border-radius:8px;padding:6px}.heat td.hc b{display:block;font-size:13px}.heat td.hc span{font-size:12px;color:var(--tx2)}
+.thbtn{border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:var(--tx2);cursor:pointer;white-space:nowrap}.thbtn:hover{color:var(--acc)}
+table.st td{font-size:13px}table.st td.lnk{color:var(--acc);font-weight:600}table.st tr.over td{background:#FDF0F0}
+.nbar{display:flex;width:90px;height:10px;border-radius:5px;overflow:hidden;background:#ECE8DF}.nbar>span{display:block;height:10px}
 </style>
 </head>
 <body>
@@ -259,7 +267,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.4.0';
+const APP_VERSION = 'v1.5.1';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -473,7 +481,7 @@ function fmtField(k, v){
 }
 /** Modifie un créneau en place (plus besoin de dupliquer puis supprimer). */
 function updateSlot(s, c, changes){
-  const parts=[], ch={};
+  const parts=[], ch={}; const avant={jour:c.jour, hd:c.heureDebut, hf:c.heureFin};
   if('heureDebut' in changes || 'heureFin' in changes){
     const before=horaireTxt(c); const hd=changes.heureDebut||c.heureDebut, hf=changes.heureFin||c.heureFin;
     if(hd+'–'+hf!==before){ ch.horaire=[before, hd+'–'+hf]; parts.push('horaire '+fmtField('horaire',before)+' → '+fmtField('horaire',hd+'–'+hf)); }
@@ -491,6 +499,11 @@ function updateSlot(s, c, changes){
     c[k]=v;
     if(k==='animateurId' && v && Array.isArray(c.coAnimateurIds)) c.coAnimateurIds=c.coAnimateurIds.filter(x=>x!==v);
   });
+  // Les vœux suivent le créneau quand son jour ou son horaire change (lien conservé par creneauId)
+  if(avant.jour!==c.jour || avant.hd!==c.heureDebut || avant.hf!==c.heureFin){
+    DB.demandes.filter(d=>d.sessionId===s.id).forEach(d=>(d.creneaux||[]).forEach(v=>{
+      if(v.creneauId===c.id || (!v.creneauId && v.jour===avant.jour && v.heureDebut===avant.hd && v.heureFin===avant.hf && (v.semaine||'AB')===(c.semaine||'AB'))){
+        v.jour=c.jour; v.heureDebut=c.heureDebut; v.heureFin=c.heureFin; v.creneauId=c.id; } })); }
   if(changes.statut==='actif' && c.eleves.length && !c.debutBudget){ const t=todayIso(); const dS=s.dateDebut||DB.calendrier.dateRentree||''; if(dS && t>dS) c.debutBudget=t; }
   if(parts.length){ logJ({type:'creneau', sessionId:s.id, creneauId:c.id, detail:parts.join(', '), changes:ch}); saveDB(); }
   return parts;
@@ -698,19 +711,55 @@ function planEleveImport(rows, cols){
       if(rr){ bilan.regime.attempted++; regime=parseRegime(rr); if(regime) bilan.regime.ok++; else { bilan.regime.ko++; add(bilan.regime.koSamples, nom+' '+prenom+' : « '+rr+' » non reconnu'); } } }
     imported.push({nom,prenom,classe,regime});
   });
-  const byKey={}; DB.eleves.forEach(e=>byKey[keyNP(e.nom,e.prenom)]=e);
-  const nouveaux=[], majs=[], changements=[], regimes=[];
-  imported.forEach(x=>{ const ex=byKey[keyNP(x.nom,x.prenom)];
-    if(!ex) nouveaux.push(x);
-    else { majs.push({ex,x}); if(ex.classe!==x.classe) changements.push({ex,x}); if(x.regime && x.regime!==ex.regime) regimes.push({ex,x}); } });
-  const importedKeys=new Set(imported.map(x=>keyNP(x.nom,x.prenom)));
-  const partis=DB.eleves.filter(e=>e.actif!==false && !importedKeys.has(keyNP(e.nom,e.prenom)));
-  return {bilan, imported, nouveaux, majs, changements, regimes, partis};
+  const m=matchEleves(imported);
+  const changements=m.majs.filter(({ex,x})=>ex.classe!==x.classe), regimes=m.majs.filter(({ex,x})=>x.regime && x.regime!==ex.regime);
+  return {bilan, imported, nouveaux:m.nouveaux, majs:m.majs, changements, regimes, partis:m.partis, corriges:m.corriges, propositions:m.propositions};
 }
-/** Applique : conserve les champs existants, réactive, met à jour classe et régime ; désactive les partis cochés. */
-function applyEleveImport(plan, partisIds){
-  plan.majs.forEach(({ex,x})=>{ ex.classe=x.classe; ex.niveau=niveauFromClasse(x.classe); ex.actif=true; if(x.regime) ex.regime=x.regime; });
-  plan.nouveaux.forEach(x=>{ DB.eleves.push({id:uid(), nom:x.nom, prenom:x.prenom, classe:x.classe, niveau:niveauFromClasse(x.classe), actif:true, regime:x.regime||''}); });
+/** Répare un texte abîmé par un mauvais encodage (« LÃ©a » → « Léa »). */
+function fixMojibake(s){ s=String(s||''); if(!/[ÃÂ]/.test(s)) return s; try{ const r=decodeURIComponent(escape(s)); return r; }catch(e){ return s; } }
+const nk = s => normNom(fixMojibake(s));
+function levRatio(a,b){ if(a===b) return 1; const m=a.length, n=b.length; if(!m||!n) return 0; let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return 1-prev[n]/Math.max(m,n); }
+/** Rapproche les élèves importés de ceux de la base, du plus sûr au moins sûr :
+ *  1. nom et prénom identiques ; 2. identiques aux accents, majuscules, tirets et espaces près (et encodage réparé) ;
+ *  3. nom et prénom inversés ; 4. caractères illisibles (« � », « ? ») tolérés ;
+ *  5. ressemblance forte dans la même classe ou le même niveau : proposée, à confirmer. */
+function matchEleves(imported){
+  const base=DB.eleves.slice(); const used=new Set(); const res=new Map(); // index importé → {ex, mode}
+  const tier=(keyEx, keyIm, mode)=>{ const idx=new Map(); base.forEach(e=>{ if(used.has(e.id)) return; const k=keyEx(e); if(!k) return; if(!idx.has(k)) idx.set(k,[]); idx.get(k).push(e); });
+    imported.forEach((x,i)=>{ if(res.has(i)) return; const k=keyIm(x); const l=k&&idx.get(k); if(!l) return; const e=l.find(y=>!used.has(y.id)); if(!e) return; used.add(e.id); res.set(i,{ex:e, mode}); }); };
+  tier(e=>keyNP(e.nom,e.prenom), x=>keyNP(x.nom,x.prenom), 'exact');
+  tier(e=>nk(e.nom)+'|'+nk(e.prenom), x=>nk(x.nom)+'|'+nk(x.prenom), 'orthographe');
+  tier(e=>nk(e.prenom)+'|'+nk(e.nom), x=>nk(x.nom)+'|'+nk(x.prenom), 'inversion');
+  // caractères illisibles dans la base : chaque « � » ou « ? » remplace une ou deux lettres
+  base.filter(e=>!used.has(e.id) && /[\uFFFD?]/.test(e.nom+e.prenom)).forEach(e=>{
+    const re=v=>new RegExp('^'+String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.*+^${}()|[\]\\]/g,'\\$&').replace(/[\uFFFD?]+/g,'.{1,2}')+'$','i');
+    const rn=re(e.nom), rp=re(e.prenom); const strip=v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const hits=imported.map((x,i)=>i).filter(i=>!res.has(i) && rn.test(strip(imported[i].nom)) && rp.test(strip(imported[i].prenom)));
+    if(hits.length===1){ used.add(e.id); res.set(hits[0],{ex:e, mode:'illisible'}); } });
+  // ressemblances à confirmer
+  const propositions=[]; const rest=imported.map((x,i)=>i).filter(i=>!res.has(i));
+  const cand=[]; rest.forEach(i=>{ const x=imported[i]; const fx=nk(x.nom)+' '+nk(x.prenom);
+    base.forEach(e=>{ if(used.has(e.id)) return; const memeCls=clsCanon(e.classe)===clsCanon(x.classe), memeNiv=niveauFromClasse(e.classe)===niveauFromClasse(x.classe);
+      if(!memeCls && !memeNiv) return; const fe=nk(e.nom)+' '+nk(e.prenom); const sc=Math.max(levRatio(fx,fe), levRatio(nk(x.nom)+' '+nk(x.prenom), nk(e.prenom)+' '+nk(e.nom)));
+      const seuil=memeCls?0.72:0.85; if(sc>=seuil) cand.push({i, e, sc:Math.round(sc*100), memeCls}); }); });
+  cand.sort((a,b)=>b.sc-a.sc).forEach(o=>{ if(res.has(o.i) || used.has(o.e.id)) return; used.add(o.e.id); res.set(o.i,{ex:o.e, mode:'proposition'}); propositions.push({ex:o.e, x:imported[o.i], score:o.sc, memeCls:o.memeCls}); });
+  const majs=[], nouveaux=[], corriges=[];
+  imported.forEach((x,i)=>{ const r=res.get(i); if(!r){ nouveaux.push(x); return; } if(r.mode==='proposition') return;
+    majs.push({ex:r.ex, x}); if(r.mode!=='exact') corriges.push({ex:r.ex, x, mode:r.mode}); });
+  const partis=DB.eleves.filter(e=>e.actif!==false && !used.has(e.id));
+  return {majs, nouveaux, corriges, propositions, partis};
+}
+/** Applique : conserve les champs existants (inscriptions, vœux, suivi), met à jour classe et régime, reprend si demandé l'orthographe de Pronote ;
+ *  les rapprochements confirmés sont traités comme le même élève, les autres créent un nouvel élève ; désactive les partis cochés. */
+function applyEleveImport(plan, partisIds, opts){
+  opts=opts||{}; const accept=opts.accept||new Set(plan.propositions.map((_,i)=>i)); const ortho=opts.orthographe!==false;
+  const maj=({ex,x}, renomme)=>{ ex.classe=x.classe; ex.niveau=niveauFromClasse(x.classe); ex.actif=true; if(x.regime) ex.regime=x.regime; if(renomme && ortho){ ex.nom=x.nom; ex.prenom=x.prenom; } };
+  const corr=new Set(plan.corriges.map(o=>o.ex.id));
+  plan.majs.forEach(o=>maj(o, corr.has(o.ex.id)));
+  const neufs=plan.nouveaux.slice();
+  plan.propositions.forEach((p,i)=>{ if(accept.has(i)) maj(p, true); else neufs.push(p.x); });
+  neufs.forEach(x=>{ DB.eleves.push({id:uid(), nom:x.nom, prenom:x.prenom, classe:x.classe, niveau:niveauFromClasse(x.classe), actif:true, regime:x.regime||''}); });
   (partisIds||[]).forEach(id=>{ const e=eleveById(id); if(e) e.actif=false; });
   saveDB();
 }
@@ -875,6 +924,7 @@ const VIEWS = [
   {k:'equipe', label:'Équipe', court:'Équipe', col:'#3A67E0', d:'M16 11l2 2 4-4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2'},
   {k:'voeux', label:'Vœux et affectation', court:'Vœux', col:'#E07A1F', d:'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z'},
   {k:'suivi', label:'Suivi et bilans', court:'Suivi', col:'#0E8A9A', d:'M9 3h6v4H9zM8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 14l2 2 4-4'},
+  {k:'stats', label:'Statistiques', court:'Stats', col:'#6B3FA0', d:'M3 3v18h18M8 17v-6M13 17V7M18 17v-3'},
   {k:'diffusion', label:'Listes et diffusion', court:'Diffusion', col:'#C2410C', d:'M22 2 11 13M22 2l-7 20-4-9-9-4z'},
   {k:'reglages', label:'Réglages', court:'Réglages', col:'#5B6575', d:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'}];
 function navIcon(d, size){ const sp=document.createElement('span'); sp.style.display='inline-flex'; sp.innerHTML='<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'; return sp; }
@@ -900,6 +950,8 @@ function navInfos(s){
   if(p){ const recus=new Set(DB.suivis.filter(x=>x.sessionId===s.id&&x.periodeId===p.id).map(x=>x.animateurId)); const na=anims.size; const r=[...anims.keys()].filter(a=>recus.has(a)).length;
     I.suivi={t: r+' retour'+pl(r)+' sur '+na+' · '+p.nom, lvl: na&&r===na?'ok':'info'}; }
   else I.suivi={t:'Aucun bilan lancé', lvl:'info'};
+  { const ni=new Set(s.creneaux.flatMap(c=>c.eleves)).size; const tot=s.creneaux.reduce((a,c)=>a+c.capacite,0), ins=s.creneaux.reduce((a,c)=>a+c.eleves.length,0);
+    I.stats={t: ni+' inscrit'+pl(ni)+' · remplissage '+(tot?Math.round(100*ins/tot):0)+' %', lvl:'info'}; }
   const nm=journalSince(s.id).length;
   I.diffusion={t: nm ? nm+' changement'+pl(nm)+' à diffuser' : 'Rien de nouveau à diffuser', lvl: nm?'warn':'ok', n:nm};
   return I;
@@ -984,7 +1036,7 @@ function render(){
   const main=h('main',{class:'view', id:'main'});
   app.append(header, h('div',{class:'layout'}, nav, main));
   requestAnimationFrame(fitNav);
-  const fn={accueil:viewAccueil, planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
+  const fn={stats:viewStats, accueil:viewAccueil, planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
   fn(main);
   if(UI.openSlot){ const f=findSlot(UI.openSlot); if(f) renderSlotDrawer(f.s, f.c); else UI.openSlot=null; }
 }
@@ -1735,6 +1787,9 @@ function classMappingModal(labels, then){
 function previewEleveImport(rows, cols, source){
   const plan=planEleveImport(rows, cols);
   const partisChk=new Map(plan.partis.map(e=>[e.id, h('input',{type:'checkbox', checked:true})]));
+  const propChk=plan.propositions.map(pr=>h('input',{type:'checkbox', checked:pr.score>=85, 'aria-label':'Même élève'}));
+  const orthoChk=h('input',{type:'checkbox', checked:true});
+  const MODES={orthographe:'accents, majuscules, tirets ou encodage', inversion:'nom et prénom inversés', illisible:'caractères illisibles réparés'};
   const b=plan.bilan; const pct=(o)=>o.attempted?Math.round(100*o.ok/o.attempted)+' %':'';
   const line=(lab,col,o)=>h('tr',null, h('td',null,lab), col?h('td',null,o.attempted):h('td',{colspan:'3', class:'muted'},'Colonne non détectée'), col?h('td',null,o.ok):null, col?h('td',null,pct(o)):null);
   const samples=[...b.identite.koSamples, ...b.regime.koSamples];
@@ -1744,7 +1799,14 @@ function previewEleveImport(rows, cols, source){
       h('tbody',null, line('Identité (nom, prénom, classe)', true, b.identite), line('Régime', cols.kRegime, b.regime))),
     samples.length?h('details',null, h('summary',{style:'cursor:pointer;font-weight:600;color:var(--modtx)'}, 'Lignes non retenues ('+samples.length+' exemples)'), h('ul',{class:'small'}, samples.map(x=>h('li',null,x)))):null,
     h('div',{style:'display:flex;flex-wrap:wrap;gap:10px'},
-      statBox(plan.nouveaux.length,'nouveaux élèves'), statBox(plan.majs.length,'déjà présents (mis à jour)'), statBox(plan.changements.length,'changements de classe'), statBox(plan.regimes.length,'régimes modifiés')),
+      statBox(plan.nouveaux.length,'nouveaux élèves'), statBox(plan.majs.length,'déjà présents (mis à jour)'), plan.propositions.length?statBox(plan.propositions.length,'à vérifier'):null, statBox(plan.changements.length,'changements de classe'), statBox(plan.regimes.length,'régimes modifiés')),
+    plan.propositions.length?h('div',{class:'card', style:'padding:12px;border-color:#F5C9A6;background:#FFF8F2'}, h('div',{style:'font-weight:700;margin-bottom:4px'}, plan.propositions.length+' rapprochement(s) à vérifier'),
+      h('div',{class:'small muted', style:'margin-bottom:6px'}, 'Noms proches dans la même classe ou le même niveau. Cochez si c\u2019est le même élève : il garde ses inscriptions, vœux et suivi. Décoché : l\u2019élève de Pronote est ajouté comme nouvel élève, celui de la base reste inchangé.'),
+      h('table',{class:'t'}, h('thead',null,h('tr',null,h('th',null,'Même élève'),h('th',null,'Dans la base'),h('th',null,'Dans Pronote'),h('th',null,'Ressemblance'))),
+        h('tbody',null, plan.propositions.map((pr,i)=>h('tr',null, h('td',null,propChk[i]), h('td',null, eleveNom(pr.ex)+' · '+clsCourt(pr.ex.classe)), h('td',null, pr.x.prenom+' '+pr.x.nom+' · '+clsCourt(pr.x.classe)), h('td',null, pr.score+' %'+(pr.memeCls?'':' (autre classe)'))))))):null,
+    plan.corriges.length?h('details',null, h('summary',{style:'cursor:pointer;font-weight:600'}, plan.corriges.length+' élève(s) reconnu(s) malgré une écriture différente'),
+      h('label',{class:'chk small', style:'margin:6px 0'}, orthoChk, 'Reprendre l\u2019orthographe de Pronote dans la base'),
+      h('ul',{class:'small'}, plan.corriges.slice(0,120).map(o=>h('li',null, eleveNom(o.ex)+' → '+o.x.prenom+' '+o.x.nom+' ('+MODES[o.mode]+')')))):null,
     plan.changements.length?h('details',null,h('summary',{style:'cursor:pointer;font-weight:600'},'Changements de classe'), h('ul',{class:'small'}, plan.changements.slice(0,80).map(({ex,x})=>h('li',null, eleveNom(ex)+' : '+ex.classe+' → '+x.classe)))):null,
     plan.partis.length?h('div',null, h('div',{style:'font-weight:700;margin-bottom:4px'}, plan.partis.length+' élève(s) actif(s) absent(s) du fichier : rendre inactifs les élèves cochés'),
       h('div',{class:'small muted', style:'margin-bottom:6px'}, 'Ils restent dans la base et leurs inscriptions sont conservées. Décochez ceux qui ne sont pas partis (import d’une seule classe, par exemple).'),
@@ -1752,7 +1814,7 @@ function previewEleveImport(rows, cols, source){
       h('div',{style:'max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:6px'}, plan.partis.map(e=>h('label',{class:'chk small'}, partisChk.get(e.id), eleveNom(e)+' · '+e.classe)))):null);
   openModal('Vérifier l’import', body, {wide:true, sticky:true, footer:[h('button',{class:'btn',onclick:closeModal},'Annuler'), h('button',{class:'btn pri', onclick:()=>{
     snapshot('import Pronote'); const ids=[...partisChk].filter(([,c])=>c.checked).map(([id])=>id);
-    applyEleveImport(plan, ids); closeModal(); render();
+    applyEleveImport(plan, ids, {accept:new Set(propChk.map((c,i)=>c.checked?i:-1).filter(i=>i>=0)), orthographe:orthoChk.checked}); closeModal(); render();
     toast('Import terminé : '+plan.nouveaux.length+' ajouté(s), '+plan.majs.length+' mis à jour'+(ids.length?', '+ids.length+' rendu(s) inactif(s)':''), true); }}, 'Appliquer l’import')]});
 }
 function statBox(n, lab){ return h('div',{class:'stat'}, h('b',null,n), h('span',null,lab)); }
@@ -2013,6 +2075,201 @@ function teacherAppHtml(data){
   'var out={type:"devoirs-faits-suivi",version:1,sessionId:M.sessionId,sessionNom:M.sessionNom,periodeId:M.periodeId,periodeNom:M.periodeNom,animateurId:M.animateurId,animateurNom:M.animateurNom,genere:M.genere,exporte:new Date().toISOString(),evaluations:ev};'+
   'var b=new Blob([JSON.stringify(out,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="retour-suivi-"+slug(M.animateurNom)+"-"+slug(M.sessionNom)+"-"+slug(M.periodeNom)+".json";document.body.appendChild(a);a.click();a.remove();'+
   'var d=document.getElementById("done");d.style.display="block";d.textContent="Merci ! Le fichier de retour a été téléchargé : envoyez-le au coordonnateur Devoirs faits."})})();<\/script></body></html>';
+}
+
+/* ═══ Statistiques ══════════════════════════════════════════════════ */
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const fmt1 = x => (Math.round(x*10)/10).toLocaleString('fr-FR');
+/** Durée hebdomadaire moyenne d'un créneau (h) : une semaine sur deux compte pour moitié. */
+function slotHeures(c){ const d=(toMin(c.heureFin)-toMin(c.heureDebut))/60; return isFinite(d)&&d>0 ? d*((c.semaine&&c.semaine!=='AB')?0.5:1) : 0; }
+function fmtH(x){ const m=Math.round(x*60); return Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''); }
+
+/** Toutes les mesures d'une session, calculées une fois. */
+function computeStats(s){
+  const actifs=DB.eleves.filter(e=>e.actif!==false);
+  const insPar=new Map(); s.creneaux.forEach(c=>c.eleves.forEach(id=>insPar.set(id,(insPar.get(id)||0)+1)));
+  const inscrits=[...insPar.keys()].map(eleveById).filter(Boolean);
+  const J=DB.coordo.journal.filter(j=>j.sessionId===s.id);
+  const des=DB.desinscriptions.filter(d=>d.sessionId===s.id);
+  const dem=DB.demandes.filter(d=>d.sessionId===s.id);
+  const ps=DB.periodes.filter(p=>p.sessionId===s.id); const per=ps[ps.length-1]||null;
+  const cap=s.creneaux.reduce((a,c)=>a+c.capacite,0), nIns=s.creneaux.reduce((a,c)=>a+c.eleves.length,0);
+  const heuresTot=s.creneaux.reduce((a,c)=>a+slotHeures(c),0);
+  // élèves
+  const eleves=inscrits.map(e=>{ const sl=eleveSlots(s,e.id); const animIds=new Set(sl.flatMap(slotAnimIds));
+    const premiere=sl.map(c=>c.inscritsLe&&c.inscritsLe[e.id]).filter(Boolean).sort()[0]||'';
+    const d=dem.find(x=>x.eleveId===e.id); let voeu='';
+    if(d){ const r=d.creneaux.slice().sort((a,b)=>a.rang-b.rang).find(v=>{ const c=matchVoeu(s,v); return c&&c.eleves.includes(e.id); }); voeu=r?'n° '+r.rang:'non obtenu'; }
+    const ag=per?suiviAggregate(s.id,e.id,per.id):null;
+    return {e, nom:eleveNomFormel(e), classe:clsCourt(e.classe), classeLong:e.classe, niveau:e.niveau, regime:e.regime||'', nb:sl.length,
+      heures:sl.reduce((a,c)=>a+slotHeures(c),0), creneaux:sortSlots(sl).map(c=>slotNom(c)).join(', '), anims:[...animIds].map(id=>persoNom(persoById(id))).filter(Boolean).join(', '),
+      premiere, desins:des.filter(x=>x.eleveId===e.id).length, transferts:J.filter(j=>j.type==='transfert'&&j.eleveId===e.id).length, voeu,
+      suivi: ag&&ag.nbAvis ? SUIVI_CRITERES.map(c=>ag.niveaux[c.k]||'–').join(' ') : '' }; });
+  // professeurs
+  const anims=[...getSessionAnimateurs(s).values()].map(a=>{ const p=persoById(a.id)||{};
+    const principal=a.creneaux.filter(c=>c.animateurId===a.id), co=a.creneaux.filter(c=>c.animateurId!==a.id);
+    const capA=a.creneaux.reduce((x,c)=>x+c.capacite,0), insA=a.creneaux.reduce((x,c)=>x+c.eleves.length,0);
+    const classes=new Set([...a.eleveIds].map(eleveById).filter(Boolean).map(e=>clsCourt(e.classe)));
+    const recu=per ? DB.suivis.some(x=>x.sessionId===s.id&&x.periodeId===per.id&&x.animateurId===a.id) : false;
+    return {id:a.id, nom:a.nom, fonction:p.fonction||p.type||'', nb:a.creneaux.length, co:co.length, heures:a.creneaux.reduce((x,c)=>x+slotHeures(c),0),
+      eleves:a.eleveIds.size, remplissage:pct(insA,capA), classes:classes.size, retour: per ? (recu?'reçu':'attendu') : '',
+      creneaux:sortSlots(a.creneaux).map(c=>slotNom(c)+(c.animateurId!==a.id?' (co)':'')).join(', ')}; });
+  const sansCreneau=DB.personnels.filter(p=>!anims.some(a=>a.id===p.id));
+  // créneaux
+  const creneaux=sortSlots(s.creneaux).map(c=>{ const els=c.eleves.map(eleveById).filter(Boolean);
+    const niv={'6e':0,'5e':0,'4e':0,'3e':0}; els.forEach(e=>{ if(niv[e.niveau]!=null) niv[e.niveau]++; });
+    const hr=horaireOf(c.heureDebut,c.heureFin);
+    return {c, nom:slotNom(c), jour:c.jour, horaire:(hr&&hr.label?hr.label+' ':'')+horaireTxt(c), semaine:c.semaine&&c.semaine!=='AB'?c.semaine:'A et B', salle:c.salle||'', anims:slotAnimNoms(c,true),
+      inscrits:els.length, capacite:c.capacite, taux:pct(els.length,c.capacite), niv, dp:pct(els.filter(e=>e.regime==='DP').length, els.length),
+      arrivees:J.filter(j=>(j.type==='inscription'&&j.creneauId===c.id)||(j.type==='transfert'&&j.versId===c.id)).length,
+      departs:des.filter(d=>d.jour===c.jour&&d.heureDebut===c.heureDebut&&d.heureFin===c.heureFin).length+J.filter(j=>j.type==='transfert'&&j.creneauId===c.id).length,
+      voeux1:dem.filter(d=>d.creneaux.some(v=>v.rang===1&&matchVoeu(s,v)===c)).length, heures:slotHeures(c), statut:(c.statut||'actif')==='attente'?'en attente':'ouvert'}; });
+  // classes
+  const clsMap=new Map(); actifs.forEach(e=>{ const k=e.classe||'?'; if(!clsMap.has(k)) clsMap.set(k,{classe:clsCourt(k), classeLong:k, niveau:e.niveau, effectif:0, inscrits:0, dp:0, ins:0}); const o=clsMap.get(k); o.effectif++; const n=insPar.get(e.id)||0; if(n){ o.inscrits++; o.ins+=n; if(e.regime==='DP') o.dp++; } });
+  const classes=[...clsMap.values()].map(o=>Object.assign(o,{taux:pct(o.inscrits,o.effectif), moy:o.inscrits?o.ins/o.inscrits:0})).sort((a,b)=>a.classeLong.localeCompare(b.classeLong,'fr',{numeric:true}));
+  // niveaux
+  const niveaux=['6e','5e','4e','3e'].map(n=>{ const eff=actifs.filter(e=>e.niveau===n).length, ins=inscrits.filter(e=>e.niveau===n).length; return {n, eff, ins, taux:pct(ins,eff)}; });
+  const regimes={DP:inscrits.filter(e=>e.regime==='DP').length, EXT:inscrits.filter(e=>e.regime==='EXT').length, INT:inscrits.filter(e=>e.regime==='INT').length, '?':inscrits.filter(e=>!e.regime).length};
+  const freq={1:0,2:0,3:0,'4+':0}; insPar.forEach(n=>{ freq[n>=4?'4+':n]++; });
+  const vx={1:0,2:0,3:0,non:0}; eleves.forEach(x=>{ if(x.voeu==='n° 1') vx[1]++; else if(x.voeu==='n° 2') vx[2]++; else if(x.voeu==='n° 3') vx[3]++; });
+  dem.forEach(d=>{ if(!insPar.has(d.eleveId)) vx.non++; else { const x=eleves.find(y=>y.e.id===d.eleveId); if(x&&x.voeu==='non obtenu') vx.non++; } });
+  return {s, actifs, inscrits, eleves, anims, sansCreneau, creneaux, classes, niveaux, regimes, freq, vx, dem, cap, nIns, heuresTot, des, J, per};
+}
+
+function viewStats(main){
+  const s=activeSession();
+  main.appendChild(h('div',{class:'bar'}, h('h1',null,'Statistiques'), h('span',{class:'spacer'}),
+    h('div',{class:'seg'}, [['ens','Vue d’ensemble'],['eleve','Par élève'],['prof','Par professeur'],['creneau','Par créneau'],['classe','Par classe'],['evol','Évolution']].map(([k,l])=>h('button',{class:(UI.statTab||'ens')===k?'on':'', onclick:()=>{ UI.statTab=k; render(); }}, l)))));
+  if(!s){ main.appendChild(h('div',{class:'empty'},'Créez d’abord une session.')); return; }
+  const S=computeStats(s); const tab=UI.statTab||'ens';
+  ({ens:statsEnsemble, eleve:statsEleves, prof:statsProfs, creneau:statsCreneaux, classe:statsClasses, evol:statsEvolution})[tab](main, S);
+}
+function kpiBox(v, l, sub){ return h('div',{class:'stat'}, h('b',null,v), h('span',null,l), sub?h('span',{class:'small muted'},sub):null); }
+function hbar(label, val, max, col, right){ return h('div',{class:'hbar'}, h('span',{class:'hl'},label), h('span',{class:'ht'}, h('span',{style:'width:'+(max?Math.min(100,100*val/max):0)+'%;background:'+col})), h('span',{class:'hv'}, right!=null?right:String(val))); }
+
+function statsEnsemble(main, S){
+  const s=S.s; const nIns=S.inscrits.length;
+  const transferts=S.J.filter(j=>j.type==='transfert').length;
+  main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:10px'},
+    kpiBox(nIns, 'élèves inscrits', pct(nIns,S.actifs.length)+' % des '+S.actifs.length+' élèves'),
+    kpiBox(S.nIns, 'inscriptions', nIns?fmt1(S.nIns/nIns)+' créneau(x) par élève':''),
+    kpiBox(pct(S.nIns,S.cap)+' %', 'remplissage', S.nIns+' / '+S.cap+' places'),
+    kpiBox(s.creneaux.length, 'créneaux', fmtH(S.heuresTot)+' par semaine'),
+    kpiBox(S.anims.length, 'animateurs', S.sansCreneau.length+' personnel(s) sans créneau'),
+    kpiBox(S.des.length, 'désinscriptions', transferts+' transfert(s)'),
+    kpiBox(pct(S.regimes.DP,nIns)+' %', 'demi-pensionnaires', S.regimes['?']?S.regimes['?']+' régime(s) inconnu(s)':'')));
+  const maxEff=Math.max(1,...S.niveaux.map(n=>n.eff));
+  const niv=h('div',{class:'card', style:'flex:1 1 340px;display:flex;flex-direction:column;gap:8px'}, h('h3',null,'Couverture par niveau'),
+    S.niveaux.map(n=>h('div',{class:'hbar2'}, h('span',{class:'hl'},n.n), h('span',{class:'ht'}, h('span',{class:'hbg', style:'width:'+(100*n.eff/maxEff)+'%'}), h('span',{style:'width:'+(100*n.ins/maxEff)+'%;background:'+NIV_COL[n.n].c})), h('span',{class:'hv'}, n.ins+' / '+n.eff+' · '+n.taux+' %'))),
+    h('div',{class:'small muted'}, 'Barre claire : effectif du niveau. Barre de couleur : élèves inscrits.'));
+  const rmax=Math.max(1,...Object.values(S.regimes));
+  const reg=h('div',{class:'card', style:'flex:1 1 280px;display:flex;flex-direction:column;gap:8px'}, h('h3',null,'Régime des inscrits'),
+    hbar('Demi-pensionnaires', S.regimes.DP, rmax, '#2F7D5B', S.regimes.DP+' · '+pct(S.regimes.DP,nIns)+' %'), hbar('Externes', S.regimes.EXT, rmax, '#8A94A6', S.regimes.EXT+' · '+pct(S.regimes.EXT,nIns)+' %'),
+    S.regimes.INT?hbar('Internes', S.regimes.INT, rmax, '#7C4DDB', S.regimes.INT+' · '+pct(S.regimes.INT,nIns)+' %'):null, S.regimes['?']?hbar('Non renseigné', S.regimes['?'], rmax, '#E0B84A', S.regimes['?']+' · '+pct(S.regimes['?'],nIns)+' %'):null);
+  const fmax=Math.max(1,...Object.values(S.freq));
+  const freq=h('div',{class:'card', style:'flex:1 1 280px;display:flex;flex-direction:column;gap:8px'}, h('h3',null,'Créneaux par élève'),
+    Object.entries(S.freq).map(([k,v])=>hbar(k+' créneau'+(k==='1'?'':'x'), v, fmax, 'var(--acc)', v+' élève'+(v>1?'s':''))));
+  const vmax=Math.max(1,...Object.values(S.vx)); const nd=S.dem.length;
+  const vx=h('div',{class:'card', style:'flex:1 1 280px;display:flex;flex-direction:column;gap:8px'}, h('h3',null,'Vœux satisfaits'),
+    nd ? [hbar('1er vœu', S.vx[1], vmax, '#2F7D5B', S.vx[1]+' · '+pct(S.vx[1],nd)+' %'), hbar('2e vœu', S.vx[2], vmax, '#7FB59A', S.vx[2]+' · '+pct(S.vx[2],nd)+' %'), hbar('3e vœu', S.vx[3], vmax, '#B9D6C6', String(S.vx[3])), hbar('Non satisfait', S.vx.non, vmax, '#C2410C', S.vx.non+' · '+pct(S.vx.non,nd)+' %')] : h('div',{class:'muted small'},'Aucun vœu saisi.'));
+  main.appendChild(h('div',{style:'display:flex;flex-wrap:wrap;gap:14px'}, niv, reg, freq, vx));
+  // carte jour × horaire
+  const hrs=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut));
+  const used=hrs.filter(x=>s.creneaux.some(c=>c.heureDebut===x.debut&&c.heureFin===x.fin));
+  const hors=s.creneaux.filter(c=>!horaireOf(c.heureDebut,c.heureFin));
+  const rows=used.map(x=>({lab:horaireLabel(x), f:c=>c.heureDebut===x.debut&&c.heureFin===x.fin}));
+  if(hors.length) rows.push({lab:'Hors grille', f:c=>!horaireOf(c.heureDebut,c.heureFin)});
+  const heat=h('table',{class:'t heat'}, h('thead',null, h('tr',null, h('th',null,''), JOURS.map(j=>h('th',{style:'text-align:center'},j)))),
+    h('tbody',null, rows.map(r=>h('tr',null, h('th',null,r.lab), JOURS.map(j=>{ const cs=s.creneaux.filter(c=>c.jour===j&&r.f(c)); if(!cs.length) return h('td',{class:'muted', style:'text-align:center'},'·');
+      const ins=cs.reduce((a,c)=>a+c.eleves.length,0), cap=cs.reduce((a,c)=>a+c.capacite,0), t=pct(ins,cap);
+      return h('td',{class:'hc', style:'background:'+(t>100?'#F8D4D4':t>=90?'#FFE3C8':t>=60?'#DDF0E6':'#EEF1F6'), title:cs.map(slotNom).join(', ')}, h('b',null, cs.length+' créneau'+(cs.length>1?'x':'')), h('span',null, ins+'/'+cap+' · '+t+' %')); })))));
+  main.appendChild(h('div',{class:'card scrollx', style:'display:flex;flex-direction:column;gap:8px'}, h('h3',null,'Remplissage par jour et par horaire'), rows.length?heat:h('div',{class:'muted'},'Aucun créneau.'),
+    h('div',{class:'small muted'}, 'Vert : 60 à 89 %. Orange : 90 à 100 %. Rouge : surcharge. Gris : moins de 60 %.')));
+  main.appendChild(h('div',{class:'bar'}, h('span',{class:'spacer'}), h('button',{class:'btn', onclick:()=>printStats(S)}, 'Imprimer la synthèse')));
+}
+
+/* ── Tableaux triables, export CSV ───────────────────────────────── */
+function statTable(id, cols, rows, opts){
+  opts=opts||{}; const st=UI['st_'+id]=UI['st_'+id]||{k:opts.tri||null, dir:1, q:''};
+  const q=normNom(st.q||'');
+  let data=rows.filter(r=>!q || normNom(cols.map(c=>String(r[c.k]??'')).join(' ')).includes(q));
+  const col=cols.find(c=>c.k===st.k);
+  if(col) data=data.slice().sort((a,b)=>{ const x=a[col.k], y=b[col.k]; const r=(col.num? (Number(x)||0)-(Number(y)||0) : String(x??'').localeCompare(String(y??''),'fr',{numeric:true})); return r*st.dir; });
+  const inp=h('input',{type:'search', placeholder:'Filtrer…', value:st.q||'', style:'min-width:220px', 'aria-label':'Filtrer le tableau'});
+  inp.id='flt-'+id; inp.addEventListener('input', ()=>{ st.q=inp.value; rerenderKeepFocus('#flt-'+id); });
+  const head=h('tr',null, cols.map(c=>h('th',{style:c.num?'text-align:right':''}, h('button',{class:'thbtn', onclick:()=>{ if(st.k===c.k) st.dir=-st.dir; else { st.k=c.k; st.dir=c.num?-1:1; } render(); }}, c.label+(st.k===c.k?(st.dir>0?' ▲':' ▼'):'')))));
+  const body=h('tbody',null, data.map(r=>h('tr',{class:r._cls||''}, cols.map(c=>{ const v=r[c.k]; const td=h('td',{style:c.num?'text-align:right;white-space:nowrap':'', title:c.title?r[c.title]:null}, c.render?c.render(r):(c.fmt?c.fmt(v,r):(v??'')));
+    if(c.open && r._open){ td.style.cursor='pointer'; td.addEventListener('click', r._open); td.classList.add('lnk'); } return td; }))));
+  const csv=()=>{ const esc=v=>{ const t=String(v??''); return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; };
+    const lines=[cols.map(c=>esc(c.label)).join(';'), ...data.map(r=>cols.map(c=>esc(c.csv?c.csv(r):(c.fmt?c.fmt(r[c.k],r):r[c.k]))).join(';'))];
+    download('statistiques-'+id+'-'+todayIso()+'.csv', '﻿'+lines.join('\r\n'), 'text/csv;charset=utf-8'); };
+  return h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'},
+    h('div',{class:'bar'}, opts.title?h('h3',null,opts.title):null, inp, h('span',{class:'muted small'}, data.length+' ligne'+(data.length>1?'s':'')), h('span',{class:'spacer'}),
+      h('button',{class:'btn sm', onclick:csv, title:'Ouvre dans Excel ou LibreOffice'}, 'Exporter (.csv)')),
+    h('div',{class:'scrollx'}, h('table',{class:'t st'}, h('thead',null,head), body)),
+    opts.note?h('div',{class:'small muted'}, opts.note):null);
+}
+function statsEleves(main, S){
+  const rows=S.eleves.map(x=>Object.assign({}, x, {_open:()=>openEleveCard(x.e.id), regimeTxt:REGIMES[x.regime]||'?', premiereTxt:x.premiere?fmtDate(x.premiere):''}));
+  main.appendChild(statTable('eleve', [
+    {k:'nom', label:'Élève', open:true}, {k:'classe', label:'Classe', title:'classeLong'}, {k:'regimeTxt', label:'Régime'},
+    {k:'nb', label:'Créneaux', num:true}, {k:'heures', label:'Heures / sem.', num:true, fmt:v=>fmtH(v)}, {k:'creneaux', label:'Lesquels'},
+    {k:'anims', label:'Animateurs'}, {k:'premiere', label:'Inscrit le', fmt:(v,r)=>r.premiereTxt}, {k:'desins', label:'Désinscr.', num:true}, {k:'transferts', label:'Transferts', num:true},
+    {k:'voeu', label:'Vœu obtenu'}, {k:'suivi', label:S.per?'Suivi ('+S.per.nom+')':'Suivi'}],
+    rows, {tri:'nom', title:S.inscrits.length+' élèves inscrits', note:'Suivi : assiduité, investissement, autonomie, matériel (TB, B, M, I). Clic sur un nom : fiche de l’élève.'}));
+  const non=sortEleves(S.actifs.filter(e=>!S.eleves.some(x=>x.e.id===e.id)));
+  main.appendChild(h('details',{class:'card'}, h('summary',{style:'cursor:pointer;font-weight:700'}, non.length+' élève(s) actif(s) sans créneau'),
+    h('div',{class:'small', style:'margin-top:8px;line-height:1.7'}, non.map(e=>eleveCourt(e)).join(', '))));
+}
+function statsProfs(main, S){
+  const rows=S.anims.map(a=>Object.assign({}, a, {_open:()=>{ UI.equipeFocus=a.id; go('equipe'); }}));
+  main.appendChild(statTable('prof', [
+    {k:'nom', label:'Professeur / intervenant', open:true}, {k:'fonction', label:'Fonction'}, {k:'nb', label:'Créneaux', num:true}, {k:'co', label:'dont coanimés', num:true},
+    {k:'heures', label:'Heures / sem.', num:true, fmt:v=>fmtH(v)}, {k:'eleves', label:'Élèves', num:true}, {k:'remplissage', label:'Remplissage', num:true, fmt:v=>v+' %'},
+    {k:'classes', label:'Classes', num:true}, {k:'retour', label:S.per?'Retour de suivi':'Suivi'}, {k:'creneaux', label:'Créneaux animés'}],
+    rows, {tri:'nom', title:S.anims.length+' animateurs', note:'Heures par semaine : un créneau en semaine A ou B seulement compte pour moitié.'}));
+  if(S.sansCreneau.length) main.appendChild(h('div',{class:'card small'}, h('b',null, S.sansCreneau.length+' personnel(s) sans créneau : '), S.sansCreneau.map(persoNom).join(', ')));
+}
+function statsCreneaux(main, S){
+  const rows=S.creneaux.map(x=>Object.assign({}, x, {_open:()=>{ UI.view='planning'; UI.openSlot=x.c.id; render(); }, _cls:x.inscrits>x.capacite?'over':''}));
+  const nivBar=r=>{ const tot=Object.values(r.niv).reduce((a,b)=>a+b,0); return h('span',{class:'nbar', title:Object.entries(r.niv).map(([k,v])=>k+' : '+v).join(', ')}, tot?Object.entries(r.niv).filter(([,v])=>v).map(([k,v])=>h('span',{style:'width:'+(100*v/tot)+'%;background:'+NIV_COL[k].c})):null); };
+  main.appendChild(statTable('creneau', [
+    {k:'nom', label:'Créneau', open:true}, {k:'jour', label:'Jour'}, {k:'horaire', label:'Horaire'}, {k:'semaine', label:'Semaines'}, {k:'salle', label:'Salle'}, {k:'anims', label:'Animateurs'},
+    {k:'inscrits', label:'Inscrits', num:true, fmt:(v,r)=>v+' / '+r.capacite, csv:r=>r.inscrits}, {k:'taux', label:'Remplissage', num:true, fmt:v=>v+' %'},
+    {k:'niv', label:'Niveaux', render:nivBar, csv:r=>Object.entries(r.niv).filter(([,v])=>v).map(([k,v])=>k+':'+v).join(' ')},
+    {k:'dp', label:'DP', num:true, fmt:v=>v+' %'}, {k:'arrivees', label:'Arrivées', num:true}, {k:'departs', label:'Départs', num:true}, {k:'voeux1', label:'1ers vœux', num:true}, {k:'statut', label:'Statut'}],
+    rows, {title:S.creneaux.length+' créneaux', note:'Arrivées et départs : depuis le début du suivi par Coordo’DF (les retraits venant de Gest’DF sont comptés en départs).'}));
+}
+function statsClasses(main, S){
+  const rows=S.classes.map(o=>Object.assign({}, o, {_open:()=>{ UI.elSt={q:'', niveau:'', classe:o.classeLong, regime:'', inactifs:false, sansCreneau:false, sel:new Set()}; go('eleves'); }, _cls:o.taux===0?'off':''}));
+  main.appendChild(statTable('classe', [
+    {k:'classe', label:'Classe', open:true, title:'classeLong'}, {k:'niveau', label:'Niveau'}, {k:'effectif', label:'Effectif', num:true}, {k:'inscrits', label:'Inscrits', num:true},
+    {k:'taux', label:'Couverture', num:true, fmt:v=>v+' %'}, {k:'dp', label:'dont DP', num:true}, {k:'moy', label:'Créneaux / inscrit', num:true, fmt:v=>v?fmt1(v):'–'}],
+    rows, {title:S.classes.length+' classes', note:'Clic sur une classe : liste des élèves, pour cocher et inscrire.'}));
+}
+function statsEvolution(main){
+  const ss=DB.sessions.slice().sort((a,b)=>String(a.dateDebut||'').localeCompare(String(b.dateDebut||'')));
+  if(ss.length<2){ main.appendChild(h('div',{class:'empty'}, 'L’évolution apparaît à partir de deux sessions.')); }
+  const rows=ss.map((s,i)=>{ const set=new Set(s.creneaux.flatMap(c=>c.eleves)); const prev=i?new Set(ss[i-1].creneaux.flatMap(c=>c.eleves)):null;
+    return {nom:s.nom, dates:(s.dateDebut?fmtDate(s.dateDebut):'?')+' → '+(s.dateFin?fmtDate(s.dateFin):'?'), creneaux:s.creneaux.length, eleves:set.size, ins:s.creneaux.reduce((a,c)=>a+c.eleves.length,0),
+      taux:pct(s.creneaux.reduce((a,c)=>a+c.eleves.length,0), s.creneaux.reduce((a,c)=>a+c.capacite,0)), heures:s.creneaux.reduce((a,c)=>a+slotHeures(c),0),
+      reconduits: prev?[...set].filter(x=>prev.has(x)).length:'', nouveaux: prev?[...set].filter(x=>!prev.has(x)).length:'', sortis: prev?[...prev].filter(x=>!set.has(x)).length:'', desins:DB.desinscriptions.filter(d=>d.sessionId===s.id).length}; });
+  main.appendChild(statTable('evol', [
+    {k:'nom', label:'Session'}, {k:'dates', label:'Dates'}, {k:'creneaux', label:'Créneaux', num:true}, {k:'heures', label:'Heures / sem.', num:true, fmt:v=>fmtH(v)},
+    {k:'eleves', label:'Élèves', num:true}, {k:'ins', label:'Inscriptions', num:true}, {k:'taux', label:'Remplissage', num:true, fmt:v=>v+' %'},
+    {k:'reconduits', label:'Reconduits', num:true}, {k:'nouveaux', label:'Nouveaux', num:true}, {k:'sortis', label:'Non reconduits', num:true}, {k:'desins', label:'Désinscr.', num:true}],
+    rows, {title:'Évolution entre sessions', note:'Reconduits, nouveaux et non reconduits : par rapport à la session précédente.'}));
+}
+function printStats(S){
+  const s=S.s; const nIns=S.inscrits.length;
+  const t=(head, rows)=>h('table',null, h('thead',null,h('tr',null, head.map(x=>h('th',null,x)))), h('tbody',null, rows.map(r=>h('tr',null, r.map(x=>h('td',null,x))))));
+  doPrint([h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Devoirs faits · statistiques'), h('div',{class:'note'}, s.nom+' · au '+new Date().toLocaleDateString('fr-FR')),
+    t(['Indicateur','Valeur'], [['Élèves inscrits', nIns+' sur '+S.actifs.length+' ('+pct(nIns,S.actifs.length)+' %)'], ['Inscriptions', S.nIns+' ('+(nIns?fmt1(S.nIns/nIns):0)+' par élève)'], ['Remplissage', pct(S.nIns,S.cap)+' % ('+S.nIns+' / '+S.cap+')'],
+      ['Créneaux', s.creneaux.length+' · '+fmtH(S.heuresTot)+' par semaine'], ['Animateurs', String(S.anims.length)], ['Désinscriptions', String(S.des.length)], ['Demi-pensionnaires', pct(S.regimes.DP,nIns)+' % des inscrits']]),
+    h('h2',null,'Par niveau'), t(['Niveau','Effectif','Inscrits','Couverture'], S.niveaux.map(n=>[n.n, n.eff, n.ins, n.taux+' %'])),
+    h('h2',null,'Par créneau'), t(['Créneau','Quand','Salle','Animateurs','Inscrits','Remplissage'], S.creneaux.map(x=>[x.nom, x.jour+' '+x.horaire, x.salle||'', x.anims, x.inscrits+' / '+x.capacite, x.taux+' %'])),
+    h('h2',null,'Par professeur'), t(['Animateur','Créneaux','Heures / sem.','Élèves','Remplissage'], S.anims.map(a=>[a.nom, a.nb+(a.co?' (dont '+a.co+' en coanimation)':''), fmtH(a.heures), a.eleves, a.remplissage+' %'])),
+    h('h2',null,'Par classe'), t(['Classe','Effectif','Inscrits','Couverture'], S.classes.map(o=>[o.classe, o.effectif, o.inscrits, o.taux+' %'])), sigBlock())]);
 }
 
 /* ═══ Listes, impressions et diffusion ══════════════════════════════ */
