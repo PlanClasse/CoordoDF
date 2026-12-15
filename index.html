@@ -23,10 +23,10 @@ a{color:var(--acc)}
 h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
 .muted{color:var(--tx2)}.small{font-size:12px}
 #app{display:flex;flex-direction:column;min-height:100vh}
-header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:10px 20px;background:var(--sur);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:20}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 20px;background:var(--sur);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:20}
 .brand{font-weight:800;font-size:19px;letter-spacing:-.3px;display:flex;align-items:center}.brand::before{margin-right:8px;content:'DF';width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0}.brand span{color:var(--acc)}
 .brand small{font-weight:500;font-size:11px;color:var(--tx3);margin-left:6px}
-.search{flex:1 1 200px;max-width:360px;position:relative}
+.search{flex:1 1 180px;max-width:300px;position:relative}
 .search input[type=search]{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--brd2);border-radius:var(--r);background:var(--sur2)}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--tx3)}
 .search-res{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--sur);border:1px solid var(--brd2);border-radius:10px;box-shadow:0 12px 30px rgba(23,32,44,.16);max-height:420px;overflow:auto;z-index:40;padding:6px}
@@ -182,7 +182,7 @@ table.t tr.off td{color:#9AA3B0}
 .modal .mh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .modal .mf{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 14px;border-radius:10px;z-index:120;display:flex;gap:12px;align-items:center;box-shadow:0 10px 26px rgba(0,0,0,.25);max-width:92vw}
-.toast button{border:0;background:#fff;color:var(--tx);border-radius:6px;padding:4px 10px;font-weight:700}
+.toast{pointer-events:none}.toast button{pointer-events:auto;border:0;background:#fff;color:var(--tx);border-radius:6px;padding:4px 10px;font-weight:700}
 .lvl{display:inline-block;min-width:26px;text-align:center;font-size:11px;font-weight:700;padding:2px 5px;border-radius:4px}
 .lvl-TB{background:#D7EFE3;color:#1E6A48}.lvl-B{background:#E6F3EC;color:#2F7D5B}.lvl-M{background:#FFF1D6;color:#8A5A00}.lvl-I{background:var(--redbg);color:var(--red)}.lvl-none{background:#EEF0F4;color:#9AA3B0}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
@@ -247,6 +247,14 @@ table.t tr.off td{color:#9AA3B0}
 .thbtn{border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:var(--tx2);cursor:pointer;white-space:nowrap}.thbtn:hover{color:var(--acc)}
 table.st td{font-size:13px}table.st td.lnk{color:var(--acc);font-weight:600}table.st tr.over td{background:#FDF0F0}
 .nbar{display:flex;width:90px;height:10px;border-radius:5px;overflow:hidden;background:#ECE8DF}.nbar>span{display:block;height:10px}
+.pgroup{display:flex;flex-direction:column;gap:2px}.pgroup>h2{margin-bottom:6px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #EEEAE2}
+.prow .ptx{flex:1 1 280px;display:flex;flex-direction:column;gap:1px}
+.pdoc.flow{page-break-after:auto;break-after:auto;break-inside:avoid;margin-bottom:8mm}
+.pdoc.affiche{text-align:center}
+.pdoc .aff-k{margin-top:30mm;font-size:20pt;letter-spacing:2px;text-transform:uppercase;color:#444}
+.pdoc .aff-n{font-size:46pt;font-weight:800;line-height:1.1;margin:8mm 0}
+.pdoc .aff-q{font-size:22pt}.pdoc .aff-s{font-size:30pt;font-weight:700;margin:8mm 0}.pdoc .aff-a{font-size:18pt;margin-bottom:10mm}
 </style>
 </head>
 <body>
@@ -267,7 +275,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.5.1';
+const APP_VERSION = 'v1.6.0';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -925,7 +933,8 @@ const VIEWS = [
   {k:'voeux', label:'Vœux et affectation', court:'Vœux', col:'#E07A1F', d:'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z'},
   {k:'suivi', label:'Suivi et bilans', court:'Suivi', col:'#0E8A9A', d:'M9 3h6v4H9zM8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 14l2 2 4-4'},
   {k:'stats', label:'Statistiques', court:'Stats', col:'#6B3FA0', d:'M3 3v18h18M8 17v-6M13 17V7M18 17v-3'},
-  {k:'diffusion', label:'Listes et diffusion', court:'Diffusion', col:'#C2410C', d:'M22 2 11 13M22 2l-7 20-4-9-9-4z'},
+  {k:'diffusion', label:'Diffusion', court:'Diffusion', col:'#C2410C', d:'M22 2 11 13M22 2l-7 20-4-9-9-4z'},
+  {k:'impressions', label:'Impressions', court:'Imprimer', col:'#2E3846', d:'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z'},
   {k:'reglages', label:'Réglages', court:'Réglages', col:'#5B6575', d:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'}];
 function navIcon(d, size){ const sp=document.createElement('span'); sp.style.display='inline-flex'; sp.innerHTML='<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'; return sp; }
 /** Ligne d'information vivante de chaque rubrique : {t: texte, lvl: 'warn'|'ok'|'info', n: pastille du menu replié}. */
@@ -953,6 +962,7 @@ function navInfos(s){
   { const ni=new Set(s.creneaux.flatMap(c=>c.eleves)).size; const tot=s.creneaux.reduce((a,c)=>a+c.capacite,0), ins=s.creneaux.reduce((a,c)=>a+c.eleves.length,0);
     I.stats={t: ni+' inscrit'+pl(ni)+' · remplissage '+(tot?Math.round(100*ins/tot):0)+' %', lvl:'info'}; }
   const nm=journalSince(s.id).length;
+  I.impressions={t: s.creneaux.length+' liste'+pl(s.creneaux.length)+', affichettes, documents', lvl:'info'};
   I.diffusion={t: nm ? nm+' changement'+pl(nm)+' à diffuser' : 'Rien de nouveau à diffuser', lvl: nm?'warn':'ok', n:nm};
   return I;
 }
@@ -1028,15 +1038,16 @@ function render(){
       h('select',{'aria-label':'Session', style:'font-weight:600', onchange:e=>{ UI.sessionId=e.target.value; render(); }},
         DB.sessions.map(x=>h('option',{value:x.id, selected:x.id===(s&&s.id)}, x.nom+(x.dateDebut?' · '+fmtDate(x.dateDebut)+' → '+fmtDate(x.dateFin):''))))) : null,
     searchBox(),
-    s ? h('button',{class:'modpill'+(nMod?'':' zero'), onclick:()=>{ UI.diffTab='mods'; go('diffusion'); }}, h('i'), nMod ? nMod+' modification'+(nMod>1?'s':'')+' à diffuser' : 'Rien de nouveau à diffuser') : null,
+    s ? h('button',{class:'modpill'+(nMod?'':' zero'), onclick:()=>{ UI.diffTab='mods'; go('diffusion'); }}, h('i'), nMod ? nMod+' à diffuser' : 'À jour') : null,
     zoomCtl(),
+    h('button',{class:'btn', onclick:()=>go('impressions'), title:'Toutes les impressions : listes, affichettes, documents, bilans'}, icon('print'), ' Imprimer'),
     h('button',{class:'btn', onclick:()=>filePicker('.json', true, importJsonFiles), title:'Recharger une sauvegarde Coordo’DF ou Gest’DF, ou intégrer des retours de suivi'}, 'Importer'),
-    h('button',{class:'btn', onclick:exportBackup, title:'Sauvegarde complète de Coordo’DF'}, 'Sauvegarder (.json)'));
+    h('button',{class:'btn', onclick:exportBackup, title:'Sauvegarde complète de Coordo’DF'}, 'Sauvegarder'));
   const nav=sideNav(s);
   const main=h('main',{class:'view', id:'main'});
   app.append(header, h('div',{class:'layout'}, nav, main));
   requestAnimationFrame(fitNav);
-  const fn={stats:viewStats, accueil:viewAccueil, planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
+  const fn={impressions:viewImpressions, stats:viewStats, accueil:viewAccueil, planning:viewPlanning, eleves:viewEleves, equipe:viewEquipe, voeux:viewVoeux, suivi:viewSuivi, diffusion:viewDiffusion, reglages:viewReglages}[UI.view]||viewPlanning;
   fn(main);
   if(UI.openSlot){ const f=findSlot(UI.openSlot); if(f) renderSlotDrawer(f.s, f.c); else UI.openSlot=null; }
 }
@@ -2286,29 +2297,11 @@ function printHeader(){
     c.logoAcad?h('img',{src:c.logoAcad, alt:''}):h('div',{class:'note'}, 'Édité le '+new Date().toLocaleDateString('fr-FR')));
 }
 function sigBlock(){ const c=DB.config; return (c.signataire||c.qualite) ? h('div',{class:'sig'}, c.qualite||'', h('br'), h('b',null,c.signataire||'')) : null; }
-/** Liste d'un créneau pour le professeur : nouveaux en gras, départs signalés. */
-function slotListPage(s, c, opts){
-  opts=opts||{}; const anim=persoById(c.animateurId);
-  const els=sortEleves(c.eleves.map(eleveById).filter(Boolean)); const dep=departsSince(s,c);
-  const nbCols=opts.dates||0;
-  return h('div',{class:'pdoc'}, printHeader(),
-    h('h1',null, slotNom(c)),
-    h('div',null, c.jour+' '+horaireTxt(c)+(c.semaine&&c.semaine!=='AB'?' (semaine '+c.semaine+')':'')+' · Salle : '+(c.salle||'—')+' · '+(slotAnimNoms(c)||'Animateur non attribué')+' · '+els.length+' élève'+(els.length>1?'s':'')),
-    h('div',{class:'note'}, s.nom+' · liste du '+new Date().toLocaleDateString('fr-FR')),
-    h('table',null, h('thead',null, h('tr',null, h('th',{style:'width:28px'},'#'), h('th',null,'Élève'), h('th',null,'Classe'), h('th',null,'Régime'), nbCols?Array.from({length:nbCols},()=>h('th',{style:'width:44px'},'')):h('th',{style:'width:70px'},'Présent'))),
-      h('tbody',null, els.map((e,i)=>{ const nw=isNewInSlot(s,c,e.id); return h('tr',{class:nw?'new':''}, h('td',null,i+1), h('td',null, eleveNomFormel(e)+(nw?' (nouveau)':'')), h('td',null,clsCourt(e.classe)), h('td',null, REGIMES[e.regime]||'—'), nbCols?Array.from({length:nbCols},()=>h('td',null,'')):h('td',null,'')); }))),
-    dep.length?h('div',{class:'note'}, 'Ne viennent plus : ', dep.map(d=>{ const e=eleveById(d.eleveId); const to=d.versId&&findSlot(d.versId); return eleveNomFormel(e)+(to?' (→ '+slotNom(to.c)+', '+to.c.jour+')':''); }).join(' ; ')):null,
-    els.some(e=>isNewInSlot(s,c,e.id))?h('div',{class:'note'}, 'En gras : élèves arrivés depuis la dernière diffusion.'):null);
-}
-function printSlotLists(s, slots, opts){ if(!slots.length){ toast('Aucun créneau'); return; } doPrint(sortSlots(slots).map(c=>slotListPage(s,c,opts))); }
-
 function viewDiffusion(main){
   const s=activeSession();
-  const tab=UI.diffTab||'mods';
-  main.appendChild(h('div',{class:'bar'}, h('h1',null,'Listes et diffusion'), h('span',{class:'spacer'}),
-    h('div',{class:'seg'}, [['mods','Modifications'],['creneau','Par créneau'],['prof','Par professeur'],['classe','Par classe'],['docs','Documents']].map(([k,l])=>h('button',{class:tab===k?'on':'', onclick:()=>{ UI.diffTab=k; render(); }}, l)))));
-  if(!s){ main.appendChild(h('div',{class:'empty'},'Créez d’abord une session.')); return; }
-  ({mods:diffMods, creneau:diffCreneaux, prof:diffProfs, classe:diffClasses, docs:diffDocs})[tab](main, s);
+  main.appendChild(h('div',{class:'bar'}, h('h1',null,'Diffusion des changements'), h('span',{class:'spacer'}), h('button',{class:'btn', onclick:()=>go('impressions')}, 'Toutes les impressions…')));
+  if(!s){ main.appendChild(h('div',{class:'empty'},'Créez d\u2019abord une session.')); return; }
+  diffMods(main, s);
 }
 const J_TYPES={inscription:'Inscription', retrait:'Retrait', transfert:'Transfert', creneau:'Créneau modifié', 'nouveau-creneau':'Nouveau créneau', 'suppression-creneau':'Créneau supprimé'};
 function journalLine(j){
@@ -2362,37 +2355,6 @@ function diffusionDoc(s, js, ecran){
   if(!ecran){ const sg=sigBlock(); if(sg) page.appendChild(sg); }
   return page;
 }
-function diffCreneaux(main, s){
-  const sel=UI.diffSlots=UI.diffSlots||new Set(); const slots=sortSlots(s.creneaux);
-  const cols=h('select',{'aria-label':'Colonnes'}, [['0','Colonne « Présent »'],['6','6 colonnes de dates (émargement)'],['10','10 colonnes de dates']].map(([v,l])=>h('option',{value:v, selected:String(UI.diffCols||0)===v},l)));
-  cols.addEventListener('change', ()=>{ UI.diffCols=parseInt(cols.value,10); });
-  const tb=h('tbody', null, slots.map(c=>{ const chk=h('input',{type:'checkbox', checked:sel.has(c.id), 'aria-label':'Choisir'}); chk.addEventListener('change', ()=>{ chk.checked?sel.add(c.id):sel.delete(c.id); });
-    const n=slotModCount(s.id,c.id); return h('tr',{class:n?'new':''}, h('td',{style:'width:28px'},chk), h('td',null,h('b',null,slotNom(c))), h('td',null,c.jour+' '+horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,slotAnimNoms(c,true)||'—'), h('td',null,c.eleves.length+'/'+c.capacite), h('td',null, n?h('span',{class:'badge new'}, n+' modif'+(n>1?'s':'')):null),
-      h('td',null, h('button',{class:'btn sm', onclick:()=>printSlotLists(s,[c],{dates:UI.diffCols||0})}, 'Imprimer'))); }));
-  main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'},
-    h('div',{class:'bar'}, h('h2',null,'Une page par créneau, à donner au professeur'), h('span',{class:'spacer'}), cols),
-    h('div',{class:'scrollx'}, h('table',{class:'t'}, h('thead',null,h('tr',null,h('th',null,''),h('th',null,'Créneau'),h('th',null,'Quand'),h('th',null,'Salle'),h('th',null,'Animateur'),h('th',null,'Effectif'),h('th',null,''),h('th',null,''))), tb)),
-    h('div',{class:'bar'}, h('button',{class:'btn pri', onclick:()=>printSlotLists(s, sel.size?slots.filter(c=>sel.has(c.id)):slots, {dates:UI.diffCols||0})}, 'Imprimer la sélection (ou tout)'),
-      h('button',{class:'btn', onclick:()=>printSlotLists(s, slots.filter(c=>slotModCount(s.id,c.id)), {dates:UI.diffCols||0})}, 'Imprimer les créneaux modifiés'))));
-}
-function diffProfs(main, s){
-  const anims=[...getSessionAnimateurs(s).values()].sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
-  if(!anims.length){ main.appendChild(h('div',{class:'empty'},'Aucun animateur affecté.')); return; }
-  main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h2',null,'Listes par professeur (tous ses créneaux)'),
-    h('table',{class:'t'}, h('tbody',null, anims.map(a=>h('tr',null, h('td',null,h('b',null,a.nom)), h('td',null, sortSlots(a.creneaux).map(c=>slotNom(c)+' ('+JOURS_COURTS[c.jour]+')').join(', ')), h('td',null,a.eleveIds.size+' élève(s)'),
-      h('td',null, h('button',{class:'btn sm', onclick:()=>printSlotLists(s, a.creneaux)}, 'Imprimer')))))),
-    h('button',{class:'btn pri', style:'align-self:flex-start', onclick:()=>printSlotLists(s, s.creneaux.filter(c=>c.animateurId))}, 'Tout imprimer (regroupé par créneau)')));
-}
-function diffClasses(main, s){
-  const enrolled=[...new Set(s.creneaux.flatMap(c=>c.eleves))].map(eleveById).filter(Boolean);
-  const byCls=new Map(); sortEleves(enrolled).forEach(e=>{ const k=e.classe||'?'; if(!byCls.has(k)) byCls.set(k,[]); byCls.get(k).push(e); });
-  const page=(cls, list)=>h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Devoirs faits · classe '+cls), h('div',{class:'note'}, s.nom+' · '+list.length+' élève(s) inscrit(s) · '+new Date().toLocaleDateString('fr-FR')),
-    h('table',null, h('thead',null,h('tr',null,h('th',null,'Élève'),h('th',null,'Régime'),h('th',null,'Créneaux'))),
-      h('tbody',null, list.map(e=>h('tr',null, h('td',null,eleveNomFormel(e)), h('td',null,REGIMES[e.regime]||'—'), h('td',null, sortSlots(eleveSlots(s,e.id)).map(c=>slotNom(c)+' · '+c.jour+' '+horaireTxt(c)+(c.salle?' · '+c.salle:'')).join(' ; ')))))));
-  main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h2',null,'Par classe (professeurs principaux, vie scolaire)'),
-    byCls.size?h('table',{class:'t'}, h('tbody',null, [...byCls].map(([k,l])=>h('tr',null, h('td',null,h('b',null,k)), h('td',null,l.length+' élève(s)'), h('td',null, h('button',{class:'btn sm', onclick:()=>doPrint([page(k,l)])}, 'Imprimer')))))):h('div',{class:'muted'},'Aucun élève inscrit.'),
-    byCls.size?h('button',{class:'btn pri', style:'align-self:flex-start', onclick:()=>doPrint([...byCls].map(([k,l])=>page(k,l)))}, 'Tout imprimer (une page par classe)'):null));
-}
 
 /* ── Documents (comme Gest'DF) ───────────────────────────────────── */
 function cellCoverage(s, jour, hr){ const m=s.creneaux.filter(c=>c.jour===jour&&c.heureDebut===hr.debut&&c.heureFin===hr.fin); if(!m.length) return {state:'none', m};
@@ -2403,35 +2365,6 @@ function gridDoc(s, cellFn){
   return g;
 }
 function docPage(title, sessionLabel, text, grid, extra){ return h('div',{class:'pdoc'}, printHeader(), h('h1',{style:'text-align:center'}, title), sessionLabel?h('div',{style:'text-align:center'}, sessionLabel):null, text?h('p',null,text):null, grid, extra||null, sigBlock()); }
-function diffDocs(main, s){
-  const D=DB.documents;
-  const lab=h('input',{type:'text', value:UI.docLabel||s.nom, style:'min-width:240px'}); lab.addEventListener('input', ()=>UI.docLabel=lab.value);
-  const ori=h('select',null, [['portrait','Portrait'],['landscape','Paysage']].map(([v,l])=>h('option',{value:v, selected:D.orientation===v},l))); ori.addEventListener('change', ()=>{ D.orientation=ori.value; saveDB(); });
-  const appel=h('textarea',{rows:'3'}); appel.value=D.appelTexte||''; appel.addEventListener('change', ()=>{ D.appelTexte=appel.value; saveDB(); });
-  const fiche=h('textarea',{rows:'3'}); fiche.value=D.ficheTexte||''; fiche.addEventListener('change', ()=>{ D.ficheTexte=fiche.value; saveDB(); });
-  const appelDoc=()=>docPage('Appel à candidatures · Devoirs faits', lab.value, D.appelTexte, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr); return cov.state==='none'&&s.creneaux.length?h('div',{class:'na'}):h('div',null,''); }));
-  const ficheDoc=()=>docPage('Fiche d’inscription · Devoirs faits', lab.value, D.ficheTexte, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr);
-    if(cov.state==='none') return h('div',{class:'na'}); if(cov.state==='full') return h('div',null,'');
-    return h('div',{class:'split'}, h('div',{class:cov.A.length?'':'na'},'A'), h('div',{class:cov.B.length?'':'na'},'B')); }),
-    h('div',{style:'margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px'}, h('div',null,'Nom et prénom de l’élève : ……………………………'), h('div',null,'Classe : ……………'), h('div',null,'Signature des responsables légaux :')));
-  const recapListe=()=>h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Planning Devoirs faits · '+lab.value),
-    h('table',null, h('thead',null,h('tr',null,h('th',null,'Créneau'),h('th',null,'Jour'),h('th',null,'Horaire'),h('th',null,'Salle'),h('th',null,'Animateur'),h('th',null,'Semaine'),h('th',null,'Effectif'))),
-      h('tbody',null, sortSlots(s.creneaux).map(c=>h('tr',null, h('td',null,slotNom(c)), h('td',null,c.jour), h('td',null,horaireTxt(c)), h('td',null,c.salle||'—'), h('td',null,slotAnimNoms(c,true)||'—'), h('td',null,semaineTxt(c.semaine)), h('td',null,c.eleves.length+'/'+c.capacite))))), sigBlock());
-  const recapVisuel=()=>docPage('Planning Devoirs faits', lab.value, null, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr);
-    const lbl=c=>slotNom(c)+(c.salle?' · '+c.salle:'')+' · '+(slotAnimNoms(c,true)||'?');
-    if(cov.state==='none') return h('div',{class:'na'}); if(cov.state==='full') return h('div',null, cov.m.map(c=>h('div',null,lbl(c))));
-    return h('div',{class:'split'}, h('div',null,'A : ', cov.A.map(lbl).join(' / ')||'—'), h('div',null,'B : ', cov.B.map(lbl).join(' / ')||'—')); }));
-  const two=page=>{ if(!D.deuxParPage) return [page]; const w=h('div',{class:'pdoc'}); const a=page.cloneNode(true), b=page.cloneNode(true); [a,b].forEach(x=>{ x.className=''; x.style.cssText='height:136mm;overflow:hidden;transform:scale(.7);transform-origin:top left;width:142%'; }); w.append(a, h('hr',{style:'border:0;border-top:1px dashed #000;margin:4mm 0'}), b); return [w]; };
-  const deux=h('input',{type:'checkbox', checked:!!D.deuxParPage}); deux.addEventListener('change', ()=>{ D.deuxParPage=deux.checked; saveDB(); });
-  main.appendChild(h('div',{class:'card', style:'display:flex;flex-direction:column;gap:12px'},
-    h('div',{class:'bar'}, h('label',{class:'f'},'Titre de session sur les documents',lab), h('label',{class:'f'},'Orientation',ori), h('label',{class:'chk', style:'align-self:flex-end'}, deux, 'Économie de papier : deux exemplaires A5 par page (appel, fiche)')),
-    h('div',{class:'bar'},
-      h('button',{class:'btn', onclick:()=>doPrint(two(appelDoc()), D.orientation)}, 'Appel à candidatures (animateurs)'),
-      h('button',{class:'btn', onclick:()=>doPrint(two(ficheDoc()), D.orientation)}, 'Fiche d’inscription (élèves)'),
-      h('button',{class:'btn', onclick:()=>doPrint([recapListe()], D.orientation)}, 'Récapitulatif du planning (liste)'),
-      h('button',{class:'btn', onclick:()=>doPrint([recapVisuel()], 'landscape')}, 'Récapitulatif du planning (grille)')),
-    h('label',{class:'f'}, 'Texte de l’appel à candidatures', appel), h('label',{class:'f'}, 'Texte de la fiche d’inscription', fiche)));
-}
 
 /* ── Bilans ──────────────────────────────────────────────────────── */
 function bilanPage(s, p, el){
@@ -2457,6 +2390,131 @@ function printSynthese(s, p, sts){
   doPrint([...by].map(([cls,list])=>h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Synthèse « Devoirs faits » · '+p.nom+' · classe '+cls), h('div',{class:'note'}, s.nom+' · à l’attention du professeur principal'),
     h('table',null, h('thead',null,h('tr',null,h('th',null,'Élève'), SUIVI_CRITERES.map(c=>h('th',null,c.label)), h('th',null,'Observations'))),
       h('tbody',null, list.map(st=>{ const ag=suiviAggregate(s.id, st.eleve.id, p.id); return h('tr',null, h('td',null,eleveNomFormel(st.eleve)), SUIVI_CRITERES.map(c=>h('td',null, ag.niveaux[c.k]?niveauLabel(ag.niveaux[c.k]):'–')), h('td',{style:'font-size:9pt'}, DB.documents.bilanCommentaires!==false?ag.comments.map(c=>c.texte).join(' / '):'')); }))), sigBlock())), 'landscape');
+}
+
+/* ═══ Centre d'impression ═══════════════════════════════════════════
+   Toutes les impressions au même endroit, avec des options communes. */
+function printOpts(){ const D=DB.documents; if(!D.impression||typeof D.impression!=='object') D.impression={dates:0, regime:true, suite:false};
+  return D.impression; }
+function sessionTitre(s){ return UI.docLabel||s.nom; }
+/** Page (ou bloc, en mode « à la suite ») de la liste d'un créneau. */
+function slotListPage(s, c, opts){
+  opts=Object.assign({}, printOpts(), opts||{});
+  const els=sortEleves(c.eleves.map(eleveById).filter(Boolean)); const dep=departsSince(s,c);
+  const nbCols=opts.dates||0;
+  const head=[h('th',{style:'width:28px'},'#'), h('th',null,'Élève'), h('th',null,'Classe'), opts.regime?h('th',null,'Régime'):null,
+    nbCols?Array.from({length:nbCols},()=>h('th',{style:'width:40px'},'')):h('th',{style:'width:70px'},'Présent')];
+  return h('div',{class:'pdoc'+(opts.suite?' flow':'')}, opts.suite?null:printHeader(),
+    h(opts.suite?'h2':'h1',null, slotNom(c)),
+    h('div',null, c.jour+' '+horaireTxt(c)+(c.semaine&&c.semaine!=='AB'?' (semaine '+c.semaine+')':'')+' · Salle : '+(c.salle||'à préciser')+' · '+(slotAnimNoms(c)||'Animateur non attribué')+' · '+els.length+' élève'+(els.length>1?'s':'')),
+    opts.suite?null:h('div',{class:'note'}, s.nom+' · liste du '+new Date().toLocaleDateString('fr-FR')),
+    h('table',null, h('thead',null, h('tr',null, head)),
+      h('tbody',null, els.map((e,i)=>{ const nw=isNewInSlot(s,c,e.id); return h('tr',{class:nw?'new':''}, h('td',null,i+1), h('td',null, eleveNomFormel(e)+(nw?' (nouveau)':'')), h('td',null,clsCourt(e.classe)),
+        opts.regime?h('td',null, REGIMES[e.regime]||''):null, nbCols?Array.from({length:nbCols},()=>h('td',null,'')):h('td',null,'')); }))),
+    dep.length?h('div',{class:'note'}, 'Ne viennent plus : ', dep.map(d=>{ const e=eleveById(d.eleveId); const to=d.versId&&findSlot(d.versId); return eleveNomFormel(e)+(to?' (vers '+slotNom(to.c)+', '+to.c.jour.toLowerCase()+')':''); }).join(' ; ')):null,
+    els.some(e=>isNewInSlot(s,c,e.id))?h('div',{class:'note'}, 'En gras : élèves arrivés depuis la dernière diffusion.'):null);
+}
+/** En mode « à la suite », un seul en-tête en tête de document. */
+function withSuite(s, titre, blocks){ const o=printOpts(); if(!o.suite || !blocks.length) return blocks;
+  return [h('div',{class:'pdoc flow'}, printHeader(), h('h1',null,titre), h('div',{class:'note'}, s.nom+' · '+new Date().toLocaleDateString('fr-FR'))), ...blocks]; }
+function printSlotLists(s, slots, opts, titre){ if(!slots.length){ toast('Aucun créneau'); return; } doPrint(withSuite(s, titre||'Listes Devoirs faits', sortSlots(slots).map(c=>slotListPage(s,c,opts)))); }
+function classPage(s, cls, list){ const o=printOpts();
+  return h('div',{class:'pdoc'+(o.suite?' flow':'')}, o.suite?null:printHeader(), h(o.suite?'h2':'h1',null,'Devoirs faits · classe '+cls), h('div',{class:'note'}, s.nom+' · '+list.length+' élève(s) inscrit(s) · '+new Date().toLocaleDateString('fr-FR')),
+    h('table',null, h('thead',null,h('tr',null,h('th',null,'Élève'), o.regime?h('th',null,'Régime'):null, h('th',null,'Créneaux'))),
+      h('tbody',null, list.map(e=>h('tr',null, h('td',null,eleveNomFormel(e)), o.regime?h('td',null,REGIMES[e.regime]||''):null, h('td',null, sortSlots(eleveSlots(s,e.id)).map(c=>slotNom(c)+' · '+c.jour.toLowerCase()+' '+horaireTxt(c)+(c.salle?' · '+c.salle:'')).join(' ; ')))))));
+}
+function classesInscrites(s){ const enrolled=[...new Set(s.creneaux.flatMap(c=>c.eleves))].map(eleveById).filter(Boolean);
+  const by=new Map(); sortEleves(enrolled).forEach(e=>{ const k=e.classe||'?'; if(!by.has(k)) by.set(k,[]); by.get(k).push(e); }); return by; }
+function tousInscritsPage(s){ const o=printOpts(); const els=sortEleves([...new Set(s.creneaux.flatMap(c=>c.eleves))].map(eleveById).filter(Boolean));
+  return h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Élèves inscrits à Devoirs faits'), h('div',{class:'note'}, s.nom+' · '+els.length+' élèves · '+new Date().toLocaleDateString('fr-FR')),
+    h('table',null, h('thead',null,h('tr',null,h('th',null,'Élève'),h('th',null,'Classe'), o.regime?h('th',null,'Régime'):null, h('th',null,'Créneaux'))),
+      h('tbody',null, els.map(e=>h('tr',null, h('td',null,eleveNomFormel(e)), h('td',null,clsCourt(e.classe)), o.regime?h('td',null,REGIMES[e.regime]||''):null, h('td',null, sortSlots(eleveSlots(s,e.id)).map(c=>slotNom(c)+' ('+JOURS_COURTS[c.jour]+' '+c.heureDebut+')').join(', ')))))));
+}
+/** Affichette de porte : à afficher sur la salle. */
+function affichette(s, c){ const hr=horaireOf(c.heureDebut,c.heureFin);
+  return h('div',{class:'pdoc affiche'}, printHeader(), h('div',{class:'aff-k'}, 'Devoirs faits'), h('div',{class:'aff-n'}, slotNom(c)),
+    h('div',{class:'aff-q'}, c.jour+' · '+(hr&&hr.label?hr.label+' · ':'')+horaireTxt(c)+(c.semaine&&c.semaine!=='AB'?' · semaine '+c.semaine:'')),
+    h('div',{class:'aff-s'}, 'Salle '+(c.salle||'à préciser')), h('div',{class:'aff-a'}, slotAnimNoms(c)||''), h('div',{class:'note'}, s.nom+' · '+c.eleves.length+' élève(s) inscrit(s)')); }
+function docAppel(s){ const D=DB.documents; return docPage('Appel à candidatures · Devoirs faits', sessionTitre(s), D.appelTexte, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr); return cov.state==='none'&&s.creneaux.length?h('div',{class:'na'}):h('div',null,''); })); }
+function docFiche(s){ const D=DB.documents; return docPage('Fiche d’inscription · Devoirs faits', sessionTitre(s), D.ficheTexte, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr);
+    if(cov.state==='none') return h('div',{class:'na'}); if(cov.state==='full') return h('div',null,'');
+    return h('div',{class:'split'}, h('div',{class:cov.A.length?'':'na'},'A'), h('div',{class:cov.B.length?'':'na'},'B')); }),
+    h('div',{style:'margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px'}, h('div',null,'Nom et prénom de l’élève : ……………………………'), h('div',null,'Classe : ……………'), h('div',null,'Signature des responsables légaux :'))); }
+function docRecapListe(s){ return h('div',{class:'pdoc'}, printHeader(), h('h1',null,'Planning Devoirs faits · '+sessionTitre(s)),
+    h('table',null, h('thead',null,h('tr',null,h('th',null,'Créneau'),h('th',null,'Jour'),h('th',null,'Horaire'),h('th',null,'Salle'),h('th',null,'Animateurs'),h('th',null,'Semaine'),h('th',null,'Effectif'))),
+      h('tbody',null, sortSlots(s.creneaux).map(c=>h('tr',null, h('td',null,slotNom(c)), h('td',null,c.jour), h('td',null,horaireTxt(c)), h('td',null,c.salle||''), h('td',null,slotAnimNoms(c,true)||''), h('td',null,semaineTxt(c.semaine)), h('td',null,c.eleves.length+'/'+c.capacite))))), sigBlock()); }
+function docRecapGrille(s){ return docPage('Planning Devoirs faits', sessionTitre(s), null, gridDoc(s,(j,hr)=>{ const cov=cellCoverage(s,j,hr);
+    const lbl=c=>slotNom(c)+(c.salle?' · '+c.salle:'')+' · '+(slotAnimNoms(c,true)||'?');
+    if(cov.state==='none') return h('div',{class:'na'}); if(cov.state==='full') return h('div',null, cov.m.map(c=>h('div',null,lbl(c))));
+    return h('div',{class:'split'}, h('div',null,'A : ', cov.A.map(lbl).join(' / ')||'aucun'), h('div',null,'B : ', cov.B.map(lbl).join(' / ')||'aucun')); })); }
+function twoUp(page){ if(!DB.documents.deuxParPage) return [page]; const w=h('div',{class:'pdoc'}); const a=page.cloneNode(true), b=page.cloneNode(true);
+  [a,b].forEach(x=>{ x.className=''; x.style.cssText='height:136mm;overflow:hidden;transform:scale(.7);transform-origin:top left;width:142%'; }); w.append(a, h('hr',{style:'border:0;border-top:1px dashed #000;margin:4mm 0'}), b); return [w]; }
+
+function viewImpressions(main){
+  const s=activeSession(); const o=printOpts(); const D=DB.documents;
+  main.appendChild(h('div',{class:'bar'}, h('h1',null,'Impressions')));
+  if(!s){ main.appendChild(h('div',{class:'empty'},'Créez d’abord une session.')); return; }
+  const save=()=>{ saveDB(); };
+  const cols=h('select',{'aria-label':'Colonnes'}, [[0,'Une colonne « Présent »'],[6,'6 colonnes de dates (émargement)'],[10,'10 colonnes de dates'],[15,'15 colonnes de dates']].map(([v,l])=>h('option',{value:v, selected:(o.dates||0)===v},l)));
+  cols.addEventListener('change', ()=>{ o.dates=parseInt(cols.value,10); save(); });
+  const reg=h('input',{type:'checkbox', checked:o.regime!==false}); reg.addEventListener('change', ()=>{ o.regime=reg.checked; save(); });
+  const suite=h('input',{type:'checkbox', checked:!!o.suite}); suite.addEventListener('change', ()=>{ o.suite=suite.checked; save(); });
+  const lab=h('input',{type:'text', value:sessionTitre(s), style:'min-width:220px'}); lab.addEventListener('input', ()=>UI.docLabel=lab.value);
+  const ori=h('select',null, [['portrait','Portrait'],['landscape','Paysage']].map(([v,l])=>h('option',{value:v, selected:D.orientation===v},l))); ori.addEventListener('change', ()=>{ D.orientation=ori.value; save(); });
+  const deux=h('input',{type:'checkbox', checked:!!D.deuxParPage}); deux.addEventListener('change', ()=>{ D.deuxParPage=deux.checked; save(); });
+  main.appendChild(h('div',{class:'card bar', style:'gap:16px'}, h('b',null,'Options'), h('label',{class:'f'}, 'Listes', cols),
+    h('label',{class:'chk'}, reg, 'Colonne « Régime »'), h('label',{class:'chk'}, suite, 'À la suite (plusieurs listes par page)'),
+    h('label',{class:'f'}, 'Titre de session', lab), h('label',{class:'f'}, 'Orientation des documents', ori)));
+
+  const slots=sortSlots(s.creneaux); const mod=slots.filter(c=>slotModCount(s.id,c.id));
+  const anims=[...getSessionAnimateurs(s).values()].sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  const byCls=classesInscrites(s);
+  const row=(titre, sub, ...ctl)=>h('div',{class:'prow'}, h('div',{class:'ptx'}, h('b',null,titre), sub?h('span',{class:'small muted'},sub):null), h('div',{class:'bar', style:'gap:8px;justify-content:flex-end'}, ctl));
+  const btn=(l, f, pri)=>h('button',{class:'btn sm'+(pri?' pri':''), onclick:f}, l);
+  const sel=(opts)=>h('select',{style:'max-width:220px'}, opts.map(([v,l])=>h('option',{value:v},l)));
+
+  const jourSel=sel(JOURS.filter(j=>slots.some(c=>c.jour===j)).map(j=>[j,j]));
+  const profSel=sel(anims.map(a=>[a.id,a.nom]));
+  const clsSel=sel([...byCls.keys()].map(k=>[k,clsCourt(k)+' ('+byCls.get(k).length+')']));
+  const choix=new Set();
+  const pick=h('details',null, h('summary',{style:'cursor:pointer;font-weight:600'}, 'Choisir les créneaux…'),
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0'}, slots.map(c=>{ const k=h('input',{type:'checkbox'}); k.addEventListener('change', ()=>{ k.checked?choix.add(c.id):choix.delete(c.id); }); return h('label',{class:'cand'}, k, slotNom(c)+' · '+JOURS_COURTS[c.jour]+' '+c.heureDebut); })),
+    btn('Imprimer la sélection', ()=>printSlotLists(s, slots.filter(c=>choix.has(c.id)), null, 'Listes choisies'), true));
+
+  main.appendChild(h('div',{class:'card pgroup'}, h('h2',null,'Listes d’élèves'),
+    row('Toutes les listes, d’un coup', slots.length+' créneau(x), une liste par créneau'+(o.suite?', à la suite':', une page chacune'), btn('Imprimer les '+slots.length+' listes', ()=>printSlotLists(s, slots, null, 'Toutes les listes'), true)),
+    row('Listes d’un jour', 'Pour la vie scolaire ou le CDI', jourSel, btn('Imprimer', ()=>printSlotLists(s, slots.filter(c=>c.jour===jourSel.value), null, 'Listes du '+jourSel.value.toLowerCase()))),
+    row('Listes des créneaux modifiés', mod.length+' créneau(x) modifié(s) depuis la dernière diffusion', btn('Imprimer', ()=>printSlotLists(s, mod, null, 'Créneaux modifiés'))),
+    row('Listes d’un professeur', 'Tous ses créneaux, coanimation comprise', profSel, btn('Imprimer', ()=>{ const a=anims.find(x=>x.id===profSel.value); if(a) printSlotLists(s, a.creneaux, null, 'Listes de '+a.nom); }),
+      btn('Tous les professeurs', ()=>doPrint(anims.flatMap(a=>withSuite(s, 'Listes de '+a.nom, sortSlots(a.creneaux).map(c=>slotListPage(s,c))))))),
+    row('Par classe', 'Pour le professeur principal : élèves inscrits et leurs créneaux', clsSel, btn('Imprimer', ()=>{ const l=byCls.get(clsSel.value); if(l) doPrint(withSuite(s,'Classe '+clsSel.value,[classPage(s,clsCourt(clsSel.value),l)])); }),
+      btn('Toutes les classes', ()=>doPrint(withSuite(s, 'Listes par classe', [...byCls].map(([k,l])=>classPage(s,clsCourt(k),l)))))),
+    row('Tous les inscrits', 'Une liste unique, par classe, avec les créneaux de chacun', btn('Imprimer', ()=>doPrint([tousInscritsPage(s)]))),
+    pick));
+
+  main.appendChild(h('div',{class:'card pgroup'}, h('h2',null,'Affichage et planning'),
+    row('Affichettes de porte', 'Une page par créneau : nom, jour, horaire, salle, animateurs', btn('Toutes', ()=>doPrint(slots.map(c=>affichette(s,c))), true), btn('Du jour choisi plus haut', ()=>doPrint(slots.filter(c=>c.jour===jourSel.value).map(c=>affichette(s,c))))),
+    row('Récapitulatif du planning (liste)', null, btn('Imprimer', ()=>doPrint([docRecapListe(s)], D.orientation))),
+    row('Récapitulatif du planning (grille)', 'Format paysage', btn('Imprimer', ()=>doPrint([docRecapGrille(s)], 'landscape')))));
+
+  const appel=h('textarea',{rows:'3'}); appel.value=D.appelTexte||''; appel.addEventListener('change', ()=>{ D.appelTexte=appel.value; save(); });
+  const fiche=h('textarea',{rows:'3'}); fiche.value=D.ficheTexte||''; fiche.addEventListener('change', ()=>{ D.ficheTexte=fiche.value; save(); });
+  const nmods=journalSince(s.id).length;
+  main.appendChild(h('div',{class:'card pgroup'}, h('h2',null,'Communication'),
+    row('Liste des changements à diffuser', nmods+' changement(s) depuis la dernière diffusion', btn('Imprimer', ()=>doPrint([diffusionDoc(s, journalSince(s.id), false)]), true), btn('Voir et choisir', ()=>{ UI.diffTab='mods'; go('diffusion'); })),
+    row('Appel à candidatures (animateurs)', 'Grille des horaires, à faire circuler', h('label',{class:'chk small'}, deux, 'Deux par page (A5)'), btn('Imprimer', ()=>doPrint(twoUp(docAppel(s)), D.orientation))),
+    row('Fiche d’inscription (familles)', 'Grille des créneaux ouverts, vœux 1 à 3', btn('Imprimer', ()=>doPrint(twoUp(docFiche(s)), D.orientation))),
+    h('details',null, h('summary',{style:'cursor:pointer;font-weight:600'}, 'Modifier les textes de l’appel et de la fiche'),
+      h('div',{style:'display:flex;flex-direction:column;gap:8px;margin-top:8px'}, h('label',{class:'f'}, 'Appel à candidatures', appel), h('label',{class:'f'}, 'Fiche d’inscription', fiche)))));
+
+  const ps=getSuiviPeriodes(s); const pSel=sel(ps.map(p=>[p.id,p.nom])); pSel.value=(ps.find(p=>p.id===UI.suiviPeriodeId)||ps[ps.length-1]).id;
+  const sts=()=>[...getSuiviStudents(s).values()].sort((a,b)=>String(a.eleve.classe).localeCompare(String(b.eleve.classe),'fr',{numeric:true})||String(a.eleve.nom).localeCompare(String(b.eleve.nom),'fr'));
+  const bCls=sel([['','Toutes les classes'], ...[...byCls.keys()].map(k=>[k,clsCourt(k)])]);
+  const filt=()=>sts().filter(x=>!bCls.value || x.eleve.classe===bCls.value);
+  main.appendChild(h('div',{class:'card pgroup'}, h('h2',null,'Suivi et statistiques'),
+    row('Bilans pour les familles', 'Une page par élève', pSel, bCls, btn('Imprimer', ()=>printBilans(s, ps.find(p=>p.id===pSel.value), filt()))),
+    row('Synthèse pour le professeur principal', 'Une page par classe, en paysage', btn('Imprimer', ()=>printSynthese(s, ps.find(p=>p.id===pSel.value), filt()))),
+    row('Synthèse statistique', 'Indicateurs, niveaux, créneaux, professeurs, classes', btn('Imprimer', ()=>printStats(computeStats(s))))));
 }
 
 /* ═══ Réglages ══════════════════════════════════════════════════════ */
