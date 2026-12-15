@@ -255,6 +255,27 @@ table.st td{font-size:13px}table.st td.lnk{color:var(--acc);font-weight:600}tabl
 .pdoc .aff-k{margin-top:30mm;font-size:20pt;letter-spacing:2px;text-transform:uppercase;color:#444}
 .pdoc .aff-n{font-size:46pt;font-weight:800;line-height:1.1;margin:8mm 0}
 .pdoc .aff-q{font-size:22pt}.pdoc .aff-s{font-size:30pt;font-weight:700;margin:8mm 0}.pdoc .aff-a{font-size:18pt;margin-bottom:10mm}
+.dayhead{border:0;background:transparent;cursor:pointer;font:inherit;text-align:left;border-radius:8px}
+.thead.dayhead{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2)}
+.thead.dayhead:hover,.dayhead.h4:hover{background:var(--accbg);color:var(--acc)}
+.dayhead.h4{display:flex;justify-content:space-between;padding:4px 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2)}
+.dayhead.today{color:var(--acc)}
+.dayrow{display:flex;flex-direction:column;gap:8px}
+.daylab{font-size:16px;margin:8px 0 0}
+.daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.dcard{background:var(--sur);border:1px solid var(--brd);border-top:6px solid var(--niv,#8A94A6);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.dcard.mod{box-shadow:0 0 0 2px var(--modbrd)}
+.dcard.drop{outline:2px dashed var(--acc);outline-offset:2px;background:var(--accbg)}
+.dhead{border:0;background:transparent;text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid #EEEAE2;cursor:pointer}
+.dhead:hover{background:var(--sur2)}
+.dhead .dnm{font-weight:800;font-size:15px}
+.dhead .t2{display:flex;align-items:center;gap:6px;font-size:12px}.dhead .t2 .fill{flex:1;height:6px;border-radius:3px;background:#ECE8DF;overflow:hidden;display:block}.dhead .t2 .fill>span{display:block;height:6px}.dhead .t2 .m{color:var(--modtx);font-weight:700}
+.dlist{display:flex;flex-direction:column;padding:4px 6px 8px}
+.drow{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:8px;cursor:grab;font-size:13px}
+.drow:hover{background:var(--bg)}
+.drow.new{background:var(--modbg2);box-shadow:inset 3px 0 0 var(--mod)}
+.drow.dragging{opacity:.5}
+.drow .dn{flex:1;font-weight:600;min-width:0}
 </style>
 </head>
 <body>
@@ -275,7 +296,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    Coordo'DF — cœur : données, compatibilité Gest'DF, journal, actions
    Dérivé de Gest'Devoirs faits (Perdir Lab, A. Litaiem), GPL-3.0-or-later.
    ═══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v1.6.0';
+const APP_VERSION = 'v1.6.1';
 const STORAGE_KEY = 'coordoDF_DB';
 const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
 const JOURS_COURTS = {Lundi:'lun.',Mardi:'mar.',Mercredi:'mer.',Jeudi:'jeu.',Vendredi:'ven.'};
@@ -998,7 +1019,7 @@ function sideNav(s){
   return nav;
 }
 
-function go(view){ UI.view=view; closePop(); render(); window.scrollTo(0,0); }
+function go(view){ UI.dayView=null; UI.view=view; closePop(); render(); window.scrollTo(0,0); }
 let _savedAt=null;
 _saveListeners.push(ok=>{ _savedAt=ok?new Date():null; const el=$('#savestate'); if(el) el.textContent=ok?'Enregistré à '+_savedAt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'⚠ Enregistrement local impossible'; });
 
@@ -1282,6 +1303,7 @@ function slotVisible(c){
 function viewPlanning(main){
   const s=activeSession();
   if(!s){ main.append(h('h1',null,'Planning'), welcomeCard()); return; }
+  if(UI.dayView && JOURS.includes(UI.dayView)) return viewDay(main, s, UI.dayView);
   const mode=UI.planMode||'grille';
   const nIns=s.creneaux.reduce((a,c)=>a+c.eleves.length,0), nEl=new Set(s.creneaux.flatMap(c=>c.eleves)).size;
   const wt=weekTypeOf(todayIso());
@@ -1306,7 +1328,7 @@ function weekColumns(s){
   const week=h('div',{class:'week'}); const today=JOUR_DU();
   JOURS.forEach(jour=>{
     const list=sortSlots(s.creneaux.filter(c=>c.jour===jour && slotVisible(c)));
-    const col=h('div',{class:'daycol'}, h('h4',{class:jour===today?'today':''}, jour, h('span',null, list.length?String(list.length):'')));
+    const col=h('div',{class:'daycol'}, h('button',{class:'dayhead h4'+(jour===today?' today':''), title:'Voir le '+jour.toLowerCase()+' en pleine page', onclick:()=>{ UI.dayView=jour; render(); window.scrollTo(0,0); }}, jour, h('span',null, list.length?String(list.length):'')));
     list.forEach(c=>col.appendChild(slotCard(s,c)));
     col.appendChild(h('button',{class:'addslot', onclick:()=>openNewSlotModal(s,jour)}, '+ Créneau'));
     week.appendChild(col);
@@ -1320,7 +1342,7 @@ function timeGrid(s){
   const rowOf=c=>{ const ex=rows.findIndex(x=>x.debut===c.heureDebut&&x.fin===c.heureFin); if(ex>=0) return ex;
     let best=0, d=Infinity; rows.forEach((x,i)=>{ const e=Math.abs(toMin(x.debut)-toMin(c.heureDebut)); if(e<d){ d=e; best=i; } }); return best; };
   const cells={}; vis.forEach(c=>{ const k=rowOf(c)+'|'+c.jour; (cells[k]=cells[k]||[]).push(c); });
-  const grid=h('div',{class:'tgrid'}, h('div'), JOURS.map(j=>h('div',{class:'thead'+(j===today?' today':'')}, j, h('span',null, String(vis.filter(c=>c.jour===j).length||'')))));
+  const grid=h('div',{class:'tgrid'}, h('div'), JOURS.map(j=>h('button',{class:'thead dayhead'+(j===today?' today':''), title:'Voir le '+j.toLowerCase()+' en pleine page', onclick:()=>{ UI.dayView=j; render(); window.scrollTo(0,0); }}, j, h('span',null, String(vis.filter(c=>c.jour===j).length||'')))));
   rows.forEach((x,i)=>{
     const used=JOURS.some(j=>cells[i+'|'+j]);
     grid.appendChild(h('div',{class:'trow-lab'+(used?'':' vide')}, h('b',null,x.label||''), h('span',null,x.debut), h('span',null,x.fin)));
@@ -1666,6 +1688,57 @@ function openDuplicateModal(s,c){
     {footer:[h('button',{class:'btn',onclick:closeModal},'Annuler'), h('button',{class:'btn pri', onclick:()=>{ const [a,b]=hs.value.split(','); snapshot('duplication');
       const n=duplicateSlot(s,c,{nom:nom.value.trim(), jour:j.value, heureDebut:a, heureFin:b, semaine:se.value, animateurId:an.value||null}, withEl.checked);
       closeModal(); UI.openSlot=n.id; render(); toast('Copie créée', true); }}, 'Créer la copie')]});
+}
+
+/* ── Vue d'un jour : tous les créneaux et tous leurs élèves ──────── */
+function viewDay(main, s, jour){
+  const back=()=>{ UI.dayView=null; render(); window.scrollTo(0,0); };
+  const vis=s.creneaux.filter(c=>c.jour===jour && slotVisible(c));
+  const nEl=new Set(vis.flatMap(c=>c.eleves)).size, nIns=vis.reduce((a,c)=>a+c.eleves.length,0);
+  main.appendChild(h('div',{class:'bar'},
+    h('button',{class:'btn', onclick:back}, '← Semaine'),
+    h('h1',{style:'margin:0 6px'}, jour),
+    h('div',{class:'seg', role:'group', 'aria-label':'Jour'}, JOURS.map(j=>h('button',{class:j===jour?'on':'', onclick:()=>{ UI.dayView=j; render(); }}, JOURS_COURTS[j].replace('.','')))),
+    h('div',{class:'seg', role:'group', 'aria-label':'Semaine'}, [['all','Toutes semaines'],['A','Sem. A'],['B','Sem. B']].map(([k,l])=>h('button',{class:UI.week===k?'on':'', onclick:()=>{ UI.week=k; render(); }}, l))),
+    h('span',{class:'spacer'}),
+    h('span',{class:'muted small'}, vis.length+' créneau'+(vis.length>1?'x':'')+' · '+nIns+' inscription'+(nIns>1?'s':'')+' · '+nEl+' élève'+(nEl>1?'s':'')),
+    h('button',{class:'btn', onclick:()=>printSlotLists(s, vis, null, 'Listes du '+jour.toLowerCase())}, 'Imprimer les listes du jour'),
+    h('button',{class:'btn pri', onclick:()=>openNewSlotModal(s, jour)}, '+ Créneau')));
+  main.appendChild(h('div',{class:'small muted'}, 'Glissez un élève d’un créneau à l’autre pour le transférer. Clic sur un élève : transférer, ajouter un créneau, retirer. Clic sur le titre d’un créneau : sa fiche.'));
+  if(!vis.length){ main.appendChild(h('div',{class:'empty'}, 'Aucun créneau le '+jour.toLowerCase()+'.')); return; }
+  const rows=DB.horaires.slice().sort((a,b)=>a.debut.localeCompare(b.debut));
+  const groups=new Map();
+  vis.forEach(c=>{ const hr=horaireOf(c.heureDebut,c.heureFin); const k=hr?hr.debut+'|'+hr.fin:'hors'; if(!groups.has(k)) groups.set(k,{lab:hr?horaireLabel(hr):'Hors grille', ord:hr?hr.debut:'99', list:[]}); groups.get(k).list.push(c); });
+  [...groups.values()].sort((a,b)=>a.ord.localeCompare(b.ord)).forEach(g=>{
+    main.appendChild(h('div',{class:'dayrow'}, h('h2',{class:'daylab'}, g.lab, h('span',{class:'muted small', style:'font-weight:500'}, ' · '+g.list.length+' créneau'+(g.list.length>1?'x':''))),
+      h('div',{class:'daygrid'}, sortSlots(g.list).map(c=>dayCard(s,c)))));
+  });
+}
+function dayCard(s, c){
+  const nk=slotNiveau(c), nv=NIV_COL[nk]; const els=sortEleves(c.eleves.map(eleveById).filter(Boolean));
+  const nMod=UI.highlight?slotModCount(s.id,c.id):0; const over=c.eleves.length>c.capacite;
+  const card=h('div',{class:'dcard'+(nMod?' mod':''), style:'--niv:'+nv.c});
+  const head=h('button',{class:'dhead', title:'Ouvrir la fiche du créneau', onclick:()=>{ UI.openSlot=c.id; renderSlotDrawer(s,c); }},
+    h('div',{class:'dnm'}, slotNom(c), c.semaine&&c.semaine!=='AB'?h('span',{class:'badge', style:'margin-left:6px'},'Sem. '+c.semaine):null),
+    h('div',{class:'small muted'}, [c.salle||'Salle ?', slotAnimNoms(c,true)||'Animateur ?'].join(' · ')),
+    h('div',{class:'t2'}, h('span',{class:'fill'}, h('span',{style:'width:'+Math.min(100,Math.round(c.eleves.length/Math.max(1,c.capacite)*100))+'%;background:'+(over?'#B91C1C':nv.c)})),
+      h('b',{style:over?'color:#B91C1C':''}, c.eleves.length+'/'+c.capacite), nMod?h('span',{class:'m'}, '● '+nMod):null));
+  const list=h('div',{class:'dlist'});
+  els.forEach(e=>{
+    const row=h('div',{class:'drow'+(UI.highlight&&isNewInSlot(s,c,e.id)?' new':''), draggable:'true', title:'Glisser vers un autre créneau pour transférer'},
+      gripIcon(), h('span',{class:'dn'}, eleveNom(e)), h('span',{class:'small muted', title:e.classe||''}, clsCourt(e.classe)), regBadge(e.regime));
+    row.addEventListener('click', ()=>openEleveMenu(row, s, e.id, c.id));
+    row.addEventListener('dragstart', ev=>{ ev.dataTransfer.setData('text/coordo-eleve', JSON.stringify({eid:e.id, from:c.id})); row.classList.add('dragging'); });
+    row.addEventListener('dragend', ()=>row.classList.remove('dragging'));
+    list.appendChild(row);
+  });
+  if(!els.length) list.appendChild(h('div',{class:'small muted', style:'padding:6px'}, 'Aucun élève.'));
+  card.append(head, list);
+  card.addEventListener('dragover', e=>{ if(e.dataTransfer.types.includes('text/coordo-eleve')){ e.preventDefault(); card.classList.add('drop'); } });
+  card.addEventListener('dragleave', e=>{ if(!card.contains(e.relatedTarget)) card.classList.remove('drop'); });
+  card.addEventListener('drop', e=>{ const raw=e.dataTransfer.getData('text/coordo-eleve'); card.classList.remove('drop'); if(!raw) return; e.preventDefault();
+    const o=JSON.parse(raw); const ids=o.eids||[o.eid]; if(o.from && o.from!==c.id){ const f=findSlot(o.from); if(f) doTransfer(s, f.c, c, ids); } else if(!o.from) doEnroll(s, c, ids); });
+  return card;
 }
 
 /* ═══ Élèves : base, régime, import Pronote ═════════════════════════ */
